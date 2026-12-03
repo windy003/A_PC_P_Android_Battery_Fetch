@@ -21,6 +21,7 @@ import argparse
 import hashlib
 import json
 import logging
+import subprocess
 import sys
 import threading
 import time
@@ -37,7 +38,6 @@ from pystray import Menu, MenuItem
 
 APP_DIR = Path(__file__).resolve().parent
 DEFAULT_CONFIG_PATH = APP_DIR / "config.json"
-LOG_PATH = APP_DIR / "battery_tray.log"
 
 # Windows 从 ICO 里按系统图标尺寸(32x32)取图,再缩放显示到托盘,
 # 所以底图直接按 32x32 画,数字最清晰。
@@ -272,24 +272,29 @@ class BatteryTray:
         self.status_text = "正在连接服务器…"
         self._stop = False
         self._wake = threading.Event()
+        self.restart_requested = False
 
     # -- 菜单 ---------------------------------------------------------------
     def _device_menu(self, ds: DeviceState) -> Menu:
         return Menu(
             MenuItem(lambda item: ds.status_text(), None, enabled=False),
-            MenuItem("立即刷新", lambda icon, item: self._wake.set(), default=True),
+            MenuItem("刷新(&S)", lambda icon, item: self._wake.set(), default=True),
             MenuItem("打开服务器网页", self._open_web),
             MenuItem("重新加载配置", self._reload_config),
-            MenuItem("退出", self._request_quit),
+            Menu.SEPARATOR,
+            MenuItem("重启(&R)", self._request_restart),
+            MenuItem("退出(&X)", self._request_quit),
         )
 
     def _placeholder_menu(self) -> Menu:
         return Menu(
             MenuItem(lambda item: self.status_text, None, enabled=False),
-            MenuItem("立即刷新", lambda icon, item: self._wake.set(), default=True),
+            MenuItem("刷新(&S)", lambda icon, item: self._wake.set(), default=True),
             MenuItem("打开服务器网页", self._open_web),
             MenuItem("重新加载配置", self._reload_config),
-            MenuItem("退出", self._request_quit),
+            Menu.SEPARATOR,
+            MenuItem("重启(&R)", self._request_restart),
+            MenuItem("退出(&X)", self._request_quit),
         )
 
     # -- 菜单动作 -----------------------------------------------------------
@@ -311,6 +316,30 @@ class BatteryTray:
         log.info("收到退出请求")
         self._stop = True
         self._wake.set()
+
+    def _request_restart(self, icon=None, item=None) -> None:
+        log.info("收到重启请求")
+        self.restart_requested = True
+        self._stop = True
+        self._wake.set()
+
+    def restart(self) -> None:
+        """退出后(托盘已清理)用同样的解释器和参数重新启动一个进程。"""
+        args = [sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]]
+        log.info("正在重启: %s", " ".join(args))
+        kwargs: dict[str, Any] = {"cwd": str(APP_DIR), "close_fds": True}
+        if sys.platform == "win32":
+            # 独立进程组 + 脱离控制台:关掉原窗口/按 Ctrl+C 不会带走新进程
+            kwargs["creationflags"] = (
+                getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+                | getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
+            )
+        else:
+            kwargs["start_new_session"] = True
+        try:
+            subprocess.Popen(args, **kwargs)
+        except Exception:  # noqa: BLE001 - 新进程起不来也要把原因写进日志
+            log.exception("重启失败,请手动运行 battery_tray.py")
 
     # -- 图标创建 / 更新 -----------------------------------------------------
     @staticmethod
@@ -491,17 +520,14 @@ class BatteryTray:
 # --------------------------------------------------------------------------- #
 
 def setup_logging(verbose: bool) -> None:
+    # 只输出到控制台,不写日志文件;pythonw 下没有控制台就不记录日志
     handlers: list[logging.Handler] = []
-    try:
-        handlers.append(logging.FileHandler(LOG_PATH, encoding="utf-8"))
-    except OSError:
-        pass
-    if sys.stderr is not None:  # pythonw 下没有控制台
+    if sys.stderr is not None:
         handlers.append(logging.StreamHandler())
     logging.basicConfig(
         level=logging.DEBUG if verbose else logging.INFO,
         format="%(asctime)s %(levelname)s %(message)s",
-        handlers=handlers or None,
+        handlers=handlers,
         force=True,
     )
     # Pillow 在 DEBUG 级别会把每个插件都打印一遍,压掉
@@ -538,6 +564,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 0
 
     app.run()
+    if app.restart_requested:
+        app.restart()
     return 0
 
 
