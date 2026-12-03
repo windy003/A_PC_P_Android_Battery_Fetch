@@ -52,12 +52,14 @@ async function refresh(){
       if (!d.online) return `<div class="card offline">
           <span class="name">${d.name}</span>
           <span class="tag">离线</span>
-          <span class="muted">${d.ip}</span></div>`;
+          <span class="muted">${d.ip}</span>
+          <a class="muted" href="${d.battery_url}" target="_blank" title="单设备电量 API:${d.battery_url}">API</a></div>`;
       return `<div class="card">
           <span class="name">${d.name} ${d.charging ? "⚡" : ""}</span>
           <div class="meter"><div class="fill"
                style="width:${pct}%;background:${color(pct, d.charging)}"></div></div>
-          <span class="pct">${pct}%</span></div>`;
+          <span class="pct">${pct}%</span>
+          <a class="muted" href="${d.battery_url}" target="_blank" title="单设备电量 API:${d.battery_url}">API</a></div>`;
     }).join("");
     document.getElementById("ts").textContent =
       "更新于 " + new Date().toLocaleTimeString();

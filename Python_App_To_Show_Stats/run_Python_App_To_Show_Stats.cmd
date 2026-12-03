@@ -1,0 +1,1 @@
+start   /b  ""  "D:\files\using\AndroidApp\A_PC_P_Android_Battery_Fetch\Python_App_To_Show_Stats\.venv\Scripts\pythonw.exe"  "D:\files\using\AndroidApp\A_PC_P_Android_Battery_Fetch\Python_App_To_Show_Stats\battery_tray.py"

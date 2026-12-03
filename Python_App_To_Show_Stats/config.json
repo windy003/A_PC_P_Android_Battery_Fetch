@@ -1,0 +1,25 @@
+{
+  "server": "http://127.0.0.1:5010",
+  "poll_seconds": 30,
+  "request_timeout": 20,
+  "devices": [
+    {
+      "match": ["三折叠", "mate xt", "matext", "trifold"],
+      "label": "三折叠",
+      "color": "#E91E63"
+    },
+    {
+      "match": ["s22u", "s22 ultra", "s22ultra", "sm-s908"],
+      "label": "S22 Ultra",
+      "color": "#8B5A2B"
+    }
+  ],
+  "fallback_colors": [
+    "#1E88E5",
+    "#43A047",
+    "#FB8C00",
+    "#8E24AA",
+    "#00897B",
+    "#C0CA33"
+  ]
+}

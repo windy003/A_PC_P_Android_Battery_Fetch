@@ -1,0 +1,226 @@
+2026-12-03 16:21:45,796 INFO 电量托盘启动,服务器 http://127.0.0.1:5099,轮询间隔 10s
+2026-12-03 16:21:45,800 INFO 已创建状态托盘图标: waiting
+2026-12-03 16:21:45,802 DEBUG Starting new HTTP connection (1): 127.0.0.1:5099
+2026-12-03 16:21:45,816 DEBUG http://127.0.0.1:5099 "GET /devices HTTP/1.1" 200 344
+2026-12-03 16:21:45,818 INFO 已创建设备托盘图标: 三折叠 (tri)
+2026-12-03 16:21:45,829 INFO 已创建设备托盘图标: S22 Ultra (s22u)
+2026-12-03 16:21:45,841 INFO 已创建设备托盘图标: Pixel (other)
+2026-12-03 16:21:45,843 DEBUG Importing AvifImagePlugin
+2026-12-03 16:21:45,846 DEBUG Importing BlpImagePlugin
+2026-12-03 16:21:45,848 DEBUG Importing BmpImagePlugin
+2026-12-03 16:21:45,848 DEBUG Importing BufrStubImagePlugin
+2026-12-03 16:21:45,849 DEBUG Importing CurImagePlugin
+2026-12-03 16:21:45,851 DEBUG Importing DcxImagePlugin
+2026-12-03 16:21:45,853 DEBUG Importing DdsImagePlugin
+2026-12-03 16:21:45,857 DEBUG Importing EpsImagePlugin
+2026-12-03 16:21:45,859 DEBUG Importing FitsImagePlugin
+2026-12-03 16:21:45,860 DEBUG Importing AvifImagePlugin
+2026-12-03 16:21:45,861 DEBUG Importing BlpImagePlugin
+2026-12-03 16:21:45,861 DEBUG Importing BmpImagePlugin
+2026-12-03 16:21:45,861 DEBUG Importing BufrStubImagePlugin
+2026-12-03 16:21:45,861 DEBUG Importing CurImagePlugin
+2026-12-03 16:21:45,861 DEBUG Importing DcxImagePlugin
+2026-12-03 16:21:45,861 DEBUG Importing DdsImagePlugin
+2026-12-03 16:21:45,861 DEBUG Importing EpsImagePlugin
+2026-12-03 16:21:45,861 DEBUG Importing FitsImagePlugin
+2026-12-03 16:21:45,863 DEBUG Importing FliImagePlugin
+2026-12-03 16:21:45,863 DEBUG Importing FliImagePlugin
+2026-12-03 16:21:45,865 DEBUG Importing FpxImagePlugin
+2026-12-03 16:21:45,865 DEBUG Importing FpxImagePlugin
+2026-12-03 16:21:45,867 DEBUG Image: failed to import FpxImagePlugin: No module named 'olefile'
+2026-12-03 16:21:45,867 DEBUG Importing FtexImagePlugin
+2026-12-03 16:21:45,869 DEBUG Importing AvifImagePlugin
+2026-12-03 16:21:45,869 DEBUG Importing BlpImagePlugin
+2026-12-03 16:21:45,869 DEBUG Importing BmpImagePlugin
+2026-12-03 16:21:45,869 DEBUG Importing BufrStubImagePlugin
+2026-12-03 16:21:45,869 DEBUG Importing CurImagePlugin
+2026-12-03 16:21:45,869 DEBUG Importing DcxImagePlugin
+2026-12-03 16:21:45,870 DEBUG Importing DdsImagePlugin
+2026-12-03 16:21:45,870 DEBUG Importing AvifImagePlugin
+2026-12-03 16:21:45,870 DEBUG Importing EpsImagePlugin
+2026-12-03 16:21:45,870 DEBUG Importing BlpImagePlugin
+2026-12-03 16:21:45,870 DEBUG Importing FitsImagePlugin
+2026-12-03 16:21:45,871 DEBUG Importing BmpImagePlugin
+2026-12-03 16:21:45,871 DEBUG Importing FliImagePlugin
+2026-12-03 16:21:45,871 DEBUG Importing BufrStubImagePlugin
+2026-12-03 16:21:45,871 DEBUG Importing FpxImagePlugin
+2026-12-03 16:21:45,871 DEBUG Importing CurImagePlugin
+2026-12-03 16:21:45,871 DEBUG Importing GbrImagePlugin
+2026-12-03 16:21:45,871 DEBUG Importing DcxImagePlugin
+2026-12-03 16:21:45,871 DEBUG Image: failed to import FpxImagePlugin: No module named 'olefile'
+2026-12-03 16:21:45,872 DEBUG Importing FtexImagePlugin
+2026-12-03 16:21:45,872 DEBUG Importing DdsImagePlugin
+2026-12-03 16:21:45,872 DEBUG Importing FtexImagePlugin
+2026-12-03 16:21:45,872 DEBUG Importing GbrImagePlugin
+2026-12-03 16:21:45,872 DEBUG Importing EpsImagePlugin
+2026-12-03 16:21:45,872 DEBUG Importing GbrImagePlugin
+2026-12-03 16:21:45,872 DEBUG Importing FitsImagePlugin
+2026-12-03 16:21:45,873 DEBUG Importing FliImagePlugin
+2026-12-03 16:21:45,873 DEBUG Importing FpxImagePlugin
+2026-12-03 16:21:45,873 DEBUG Importing GifImagePlugin
+2026-12-03 16:21:45,873 DEBUG Importing GifImagePlugin
+2026-12-03 16:21:45,873 DEBUG Importing GifImagePlugin
+2026-12-03 16:21:45,873 DEBUG Importing GribStubImagePlugin
+2026-12-03 16:21:45,873 DEBUG Importing GribStubImagePlugin
+2026-12-03 16:21:45,874 DEBUG Importing GribStubImagePlugin
+2026-12-03 16:21:45,874 DEBUG Image: failed to import FpxImagePlugin: No module named 'olefile'
+2026-12-03 16:21:45,875 DEBUG Importing FtexImagePlugin
+2026-12-03 16:21:45,875 DEBUG Importing GbrImagePlugin
+2026-12-03 16:21:45,875 DEBUG Importing GifImagePlugin
+2026-12-03 16:21:45,875 DEBUG Importing GribStubImagePlugin
+2026-12-03 16:21:45,875 DEBUG Importing Hdf5StubImagePlugin
+2026-12-03 16:21:45,875 DEBUG Importing Hdf5StubImagePlugin
+2026-12-03 16:21:45,875 DEBUG Importing Hdf5StubImagePlugin
+2026-12-03 16:21:45,876 DEBUG Importing Hdf5StubImagePlugin
+2026-12-03 16:21:45,877 DEBUG Importing IcnsImagePlugin
+2026-12-03 16:21:45,877 DEBUG Importing IcnsImagePlugin
+2026-12-03 16:21:45,877 DEBUG Importing IcnsImagePlugin
+2026-12-03 16:21:45,877 DEBUG Importing IcnsImagePlugin
+2026-12-03 16:21:45,882 DEBUG Importing IcoImagePlugin
+2026-12-03 16:21:45,882 DEBUG Importing IcoImagePlugin
+2026-12-03 16:21:45,882 DEBUG Importing IcoImagePlugin
+2026-12-03 16:21:45,882 DEBUG Importing IcoImagePlugin
+2026-12-03 16:21:45,884 DEBUG Importing ImImagePlugin
+2026-12-03 16:21:45,884 DEBUG Importing ImImagePlugin
+2026-12-03 16:21:45,885 DEBUG Importing ImImagePlugin
+2026-12-03 16:21:45,885 DEBUG Importing ImImagePlugin
+2026-12-03 16:21:45,887 DEBUG Importing ImtImagePlugin
+2026-12-03 16:21:45,887 DEBUG Importing ImtImagePlugin
+2026-12-03 16:21:45,887 DEBUG Importing ImtImagePlugin
+2026-12-03 16:21:45,887 DEBUG Importing ImtImagePlugin
+2026-12-03 16:21:45,888 DEBUG Importing IptcImagePlugin
+2026-12-03 16:21:45,888 DEBUG Importing IptcImagePlugin
+2026-12-03 16:21:45,889 DEBUG Importing IptcImagePlugin
+2026-12-03 16:21:45,889 DEBUG Importing IptcImagePlugin
+2026-12-03 16:21:45,890 DEBUG Importing JpegImagePlugin
+2026-12-03 16:21:45,890 DEBUG Importing JpegImagePlugin
+2026-12-03 16:21:45,890 DEBUG Importing JpegImagePlugin
+2026-12-03 16:21:45,890 DEBUG Importing Jpeg2KImagePlugin
+2026-12-03 16:21:45,890 DEBUG Importing JpegImagePlugin
+2026-12-03 16:21:45,891 DEBUG Importing Jpeg2KImagePlugin
+2026-12-03 16:21:45,891 DEBUG Importing Jpeg2KImagePlugin
+2026-12-03 16:21:45,891 DEBUG Importing McIdasImagePlugin
+2026-12-03 16:21:45,891 DEBUG Importing Jpeg2KImagePlugin
+2026-12-03 16:21:45,891 DEBUG Importing McIdasImagePlugin
+2026-12-03 16:21:45,891 DEBUG Importing McIdasImagePlugin
+2026-12-03 16:21:45,891 DEBUG Importing McIdasImagePlugin
+2026-12-03 16:21:45,893 DEBUG Importing MicImagePlugin
+2026-12-03 16:21:45,893 DEBUG Importing MicImagePlugin
+2026-12-03 16:21:45,893 DEBUG Importing MicImagePlugin
+2026-12-03 16:21:45,894 DEBUG Importing MicImagePlugin
+2026-12-03 16:21:45,895 DEBUG Image: failed to import MicImagePlugin: No module named 'olefile'
+2026-12-03 16:21:45,895 DEBUG Importing MpegImagePlugin
+2026-12-03 16:21:45,897 DEBUG Image: failed to import MicImagePlugin: No module named 'olefile'
+2026-12-03 16:21:45,897 DEBUG Importing MpoImagePlugin
+2026-12-03 16:21:45,898 DEBUG Importing MpegImagePlugin
+2026-12-03 16:21:45,898 DEBUG Importing MpegImagePlugin
+2026-12-03 16:21:45,898 DEBUG Importing MpegImagePlugin
+2026-12-03 16:21:45,898 DEBUG Importing MpoImagePlugin
+2026-12-03 16:21:45,898 DEBUG Importing MpoImagePlugin
+2026-12-03 16:21:45,898 DEBUG Importing MpoImagePlugin
+2026-12-03 16:21:45,910 DEBUG Importing MspImagePlugin
+2026-12-03 16:21:45,910 DEBUG Importing MspImagePlugin
+2026-12-03 16:21:45,911 DEBUG Importing MspImagePlugin
+2026-12-03 16:21:45,911 DEBUG Importing MspImagePlugin
+2026-12-03 16:21:45,912 DEBUG Importing PalmImagePlugin
+2026-12-03 16:21:45,913 DEBUG Importing PalmImagePlugin
+2026-12-03 16:21:45,913 DEBUG Importing PalmImagePlugin
+2026-12-03 16:21:45,914 DEBUG Importing PalmImagePlugin
+2026-12-03 16:21:45,916 DEBUG Importing PcdImagePlugin
+2026-12-03 16:21:45,916 DEBUG Importing PcdImagePlugin
+2026-12-03 16:21:45,917 DEBUG Importing PcdImagePlugin
+2026-12-03 16:21:45,917 DEBUG Importing PcdImagePlugin
+2026-12-03 16:21:45,918 DEBUG Importing PcxImagePlugin
+2026-12-03 16:21:45,918 DEBUG Importing PcxImagePlugin
+2026-12-03 16:21:45,918 DEBUG Importing PcxImagePlugin
+2026-12-03 16:21:45,918 DEBUG Importing PdfImagePlugin
+2026-12-03 16:21:45,918 DEBUG Importing PcxImagePlugin
+2026-12-03 16:21:45,918 DEBUG Importing PdfImagePlugin
+2026-12-03 16:21:45,918 DEBUG Importing PdfImagePlugin
+2026-12-03 16:21:45,919 DEBUG Importing PdfImagePlugin
+2026-12-03 16:21:45,926 DEBUG Importing PixarImagePlugin
+2026-12-03 16:21:45,926 DEBUG Importing PixarImagePlugin
+2026-12-03 16:21:45,926 DEBUG Importing PixarImagePlugin
+2026-12-03 16:21:45,926 DEBUG Importing PixarImagePlugin
+2026-12-03 16:21:45,928 DEBUG Importing PngImagePlugin
+2026-12-03 16:21:45,928 DEBUG Importing PpmImagePlugin
+2026-12-03 16:21:45,928 DEBUG Importing PngImagePlugin
+2026-12-03 16:21:45,928 DEBUG Importing PngImagePlugin
+2026-12-03 16:21:45,928 DEBUG Importing PsdImagePlugin
+2026-12-03 16:21:45,928 DEBUG Importing PngImagePlugin
+2026-12-03 16:21:45,928 DEBUG Importing PpmImagePlugin
+2026-12-03 16:21:45,929 DEBUG Importing PpmImagePlugin
+2026-12-03 16:21:45,929 DEBUG Importing PpmImagePlugin
+2026-12-03 16:21:45,929 DEBUG Importing PsdImagePlugin
+2026-12-03 16:21:45,929 DEBUG Importing PsdImagePlugin
+2026-12-03 16:21:45,929 DEBUG Importing PsdImagePlugin
+2026-12-03 16:21:45,931 DEBUG Importing QoiImagePlugin
+2026-12-03 16:21:45,931 DEBUG Importing QoiImagePlugin
+2026-12-03 16:21:45,931 DEBUG Importing QoiImagePlugin
+2026-12-03 16:21:45,932 DEBUG Importing QoiImagePlugin
+2026-12-03 16:21:45,933 DEBUG Importing SgiImagePlugin
+2026-12-03 16:21:45,933 DEBUG Importing SgiImagePlugin
+2026-12-03 16:21:45,933 DEBUG Importing SgiImagePlugin
+2026-12-03 16:21:45,934 DEBUG Importing SgiImagePlugin
+2026-12-03 16:21:45,935 DEBUG Importing SpiderImagePlugin
+2026-12-03 16:21:45,935 DEBUG Importing SpiderImagePlugin
+2026-12-03 16:21:45,935 DEBUG Importing SpiderImagePlugin
+2026-12-03 16:21:45,936 DEBUG Importing SpiderImagePlugin
+2026-12-03 16:21:45,937 DEBUG Importing SunImagePlugin
+2026-12-03 16:21:45,938 DEBUG Importing SunImagePlugin
+2026-12-03 16:21:45,938 DEBUG Importing SunImagePlugin
+2026-12-03 16:21:45,938 DEBUG Importing SunImagePlugin
+2026-12-03 16:21:45,939 DEBUG Importing TgaImagePlugin
+2026-12-03 16:21:45,939 DEBUG Importing TgaImagePlugin
+2026-12-03 16:21:45,939 DEBUG Importing TgaImagePlugin
+2026-12-03 16:21:45,940 DEBUG Importing TgaImagePlugin
+2026-12-03 16:21:45,941 DEBUG Importing TiffImagePlugin
+2026-12-03 16:21:45,941 DEBUG Importing TiffImagePlugin
+2026-12-03 16:21:45,941 DEBUG Importing TiffImagePlugin
+2026-12-03 16:21:45,941 DEBUG Importing WebPImagePlugin
+2026-12-03 16:21:45,941 DEBUG Importing TiffImagePlugin
+2026-12-03 16:21:45,941 DEBUG Importing WebPImagePlugin
+2026-12-03 16:21:45,942 DEBUG Importing WebPImagePlugin
+2026-12-03 16:21:45,942 DEBUG Importing WebPImagePlugin
+2026-12-03 16:21:45,944 DEBUG Importing WmfImagePlugin
+2026-12-03 16:21:45,944 DEBUG Importing WmfImagePlugin
+2026-12-03 16:21:45,944 DEBUG Importing WmfImagePlugin
+2026-12-03 16:21:45,944 DEBUG Importing WmfImagePlugin
+2026-12-03 16:21:45,945 DEBUG Importing XbmImagePlugin
+2026-12-03 16:21:45,946 DEBUG Importing XbmImagePlugin
+2026-12-03 16:21:45,946 DEBUG Importing XbmImagePlugin
+2026-12-03 16:21:45,946 DEBUG Importing XbmImagePlugin
+2026-12-03 16:21:45,947 DEBUG Importing XpmImagePlugin
+2026-12-03 16:21:45,947 DEBUG Importing XpmImagePlugin
+2026-12-03 16:21:45,947 DEBUG Importing XpmImagePlugin
+2026-12-03 16:21:45,948 DEBUG Importing XpmImagePlugin
+2026-12-03 16:21:45,949 DEBUG Importing XVThumbImagePlugin
+2026-12-03 16:21:45,949 DEBUG Importing XVThumbImagePlugin
+2026-12-03 16:21:45,949 DEBUG Importing XVThumbImagePlugin
+2026-12-03 16:21:45,950 DEBUG Importing XVThumbImagePlugin
+2026-12-03 16:21:55,997 DEBUG Starting new HTTP connection (1): 127.0.0.1:5099
+2026-12-03 16:21:55,999 DEBUG http://127.0.0.1:5099 "GET /devices HTTP/1.1" 200 344
+2026-12-03 16:22:06,010 DEBUG Starting new HTTP connection (1): 127.0.0.1:5099
+2026-12-03 16:22:06,011 DEBUG http://127.0.0.1:5099 "GET /devices HTTP/1.1" 200 344
+2026-12-03 16:22:16,027 DEBUG Starting new HTTP connection (1): 127.0.0.1:5099
+2026-12-03 16:22:16,029 DEBUG http://127.0.0.1:5099 "GET /devices HTTP/1.1" 200 344
+2026-12-03 16:22:23,335 INFO 收到退出请求
+2026-12-03 16:22:23,336 INFO 电量托盘已退出
+2026-12-03 16:24:56,148 INFO 电量托盘启动,服务器 http://127.0.0.1:5010,轮询间隔 30s
+2026-12-03 16:24:56,152 INFO 已创建状态托盘图标: waiting
+2026-12-03 16:24:58,196 WARNING 查询服务器失败: HTTPConnectionPool(host='127.0.0.1', port=5010): Max retries exceeded with url: /devices (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=5010): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+2026-12-03 16:25:30,293 WARNING 查询服务器失败: HTTPConnectionPool(host='127.0.0.1', port=5010): Max retries exceeded with url: /devices (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=5010): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+2026-12-03 16:25:51,388 INFO 电量托盘启动,服务器 http://127.0.0.1:5010,轮询间隔 30s
+2026-12-03 16:25:51,390 INFO 已创建状态托盘图标: waiting
+2026-12-03 16:25:53,398 WARNING 查询服务器失败: HTTPConnectionPool(host='127.0.0.1', port=5010): Max retries exceeded with url: /devices (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=5010): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+2026-12-03 16:26:02,369 WARNING 查询服务器失败: HTTPConnectionPool(host='127.0.0.1', port=5010): Max retries exceeded with url: /devices (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=5010): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+2026-12-03 16:26:10,453 INFO 收到退出请求
+2026-12-03 16:26:10,453 INFO 电量托盘已退出
+2026-12-03 16:26:13,377 INFO 收到退出请求
+2026-12-03 16:26:13,377 INFO 电量托盘已退出
+2026-12-03 16:26:32,130 INFO 电量托盘启动,服务器 http://127.0.0.1:5010,轮询间隔 30s
+2026-12-03 16:26:32,133 INFO 已创建状态托盘图标: waiting
+2026-12-03 16:26:34,181 WARNING 查询服务器失败: HTTPConnectionPool(host='127.0.0.1', port=5010): Max retries exceeded with url: /devices (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=5010): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+2026-12-03 16:28:50,964 INFO 电量托盘启动,服务器 http://127.0.0.1:5010,轮询间隔 30s
+2026-12-03 16:28:50,967 INFO 已创建状态托盘图标: waiting
+2026-12-03 16:28:53,003 WARNING 查询服务器失败: HTTPConnectionPool(host='127.0.0.1', port=5010): Max retries exceeded with url: /devices (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=5010): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))

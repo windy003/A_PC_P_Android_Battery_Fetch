@@ -5,6 +5,10 @@
   1. 接收手机注册(记录设备名、端口,IP 从请求里自动获取)
   2. 被触发时(打开网页 / 调 /devices)现场并发去各手机拉取实时电量
   3. 提供一个自动刷新的网页仪表盘
+  4. 给每台设备提供单设备 API:
+       GET /battery/<设备ID或名称>   纯文本电量数字,如 82(离线返回 503 offline)
+       GET /device/<设备ID或名称>    JSON 详情(电量、充电、在线、IP)
+     /devices 返回的每一项里也带上了对应的 battery_url / device_url。
 
 运行:
   pip install -r requirements.txt
@@ -17,7 +21,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, url_for
 
 app = Flask(__name__)
 
@@ -87,6 +91,22 @@ def _query_one(device_id, info):
     return result
 
 
+def _find_device(key):
+    """按设备 ID 或显示名称找已注册的设备(名称不区分大小写)。"""
+    key = (key or "").strip()
+    if not key:
+        return None, None
+    with LOCK:
+        if key in DEVICES:
+            return key, dict(DEVICES[key])
+        lowered = key.lower()
+        for device_id, info in DEVICES.items():
+            if device_id.lower() == lowered or \
+                    str(info.get("name", "")).strip().lower() == lowered:
+                return device_id, dict(info)
+    return None, None
+
+
 @app.route("/devices")
 def devices():
     """触发点:每次调用都现场并发去所有手机拉一次实时电量。"""
@@ -102,7 +122,42 @@ def devices():
     # 电量低的排前面,离线的排最后
     results.sort(key=lambda d: (not d["online"],
                                 d["battery"] if d["battery"] is not None else 999))
+
+    # 附上每台设备的单设备 API 地址,方便直接拿某一个设备的电量
+    for item in results:
+        item["battery_url"] = url_for(
+            "battery_api", key=item["deviceId"], _external=True)
+        item["device_url"] = url_for(
+            "device_api", key=item["deviceId"], _external=True)
     return jsonify(results)
+
+
+@app.route("/battery/<path:key>")
+def battery_api(key):
+    """单设备电量:返回纯文本数字(如 82),离线返回 503 + offline。"""
+    device_id, info = _find_device(key)
+    if info is None:
+        return "unknown device", 404, {"Cache-Control": "no-store"}
+
+    result = _query_one(device_id, info)
+    headers = {"Cache-Control": "no-store"}
+    if not result["online"] or result["battery"] is None:
+        return "offline", 503, headers
+    headers["Content-Type"] = "text/plain; charset=utf-8"
+    return str(result["battery"]), 200, headers
+
+
+@app.route("/device/<path:key>")
+def device_api(key):
+    """单设备详情 JSON:online / battery / charging / name / ip。"""
+    device_id, info = _find_device(key)
+    if info is None:
+        return jsonify({"ok": False, "error": "unknown device"}), 404
+
+    result = _query_one(device_id, info)
+    result["battery_url"] = url_for(
+        "battery_api", key=device_id, _external=True)
+    return jsonify(result)
 
 
 @app.route("/")
