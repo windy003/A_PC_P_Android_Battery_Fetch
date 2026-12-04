@@ -159,12 +159,9 @@ class BatteryTileService : TileService() {
             .setHeight(DimensionBuilders.wrap())
             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
             .addContent(text(label, 15f, accent, LayoutElementBuilders.FONT_WEIGHT_BOLD))
-            .addContent(
-                LayoutElementBuilders.Spacer.Builder()
-                    .setWidth(DimensionBuilders.dp(8f))
-                    .setHeight(DimensionBuilders.dp(1f))
-                    .build()
-            )
+            .addContent(horizontalSpacer(3f))
+            .addContent(text(":", 18f, MUTED, LayoutElementBuilders.FONT_WEIGHT_BOLD))
+            .addContent(horizontalSpacer(3f))
             .addContent(
                 text(
                     valueText(row),
@@ -233,6 +230,12 @@ class BatteryTileService : TileService() {
         LayoutElementBuilders.Spacer.Builder()
             .setWidth(DimensionBuilders.dp(0f))
             .setHeight(DimensionBuilders.dp(dp))
+            .build()
+
+    private fun horizontalSpacer(dp: Float): LayoutElementBuilders.Spacer =
+        LayoutElementBuilders.Spacer.Builder()
+            .setWidth(DimensionBuilders.dp(dp))
+            .setHeight(DimensionBuilders.dp(1f))
             .build()
 
     private fun valueText(row: ServerClient.Row?): String = when {

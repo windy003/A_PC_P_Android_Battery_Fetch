@@ -115,8 +115,8 @@ object WidgetUpdater {
         // 字体大小
         val fontSp = prefs.fontSizeSp.toFloat()
         for (id in intArrayOf(
-            R.id.device1_name, R.id.device1_value,
-            R.id.device2_name, R.id.device2_value
+            R.id.device1_name, R.id.device1_sep, R.id.device1_value,
+            R.id.device2_name, R.id.device2_sep, R.id.device2_value
         )) {
             views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, fontSp)
         }

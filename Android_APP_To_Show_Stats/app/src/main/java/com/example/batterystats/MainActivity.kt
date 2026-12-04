@@ -24,8 +24,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var fontValue: TextView
     private lateinit var spacingValue: TextView
     private lateinit var previewName1: TextView
+    private lateinit var previewSep1: TextView
     private lateinit var previewValue1: TextView
     private lateinit var previewName2: TextView
+    private lateinit var previewSep2: TextView
     private lateinit var previewValue2: TextView
     private lateinit var previewRow2: LinearLayout
     private lateinit var testBtn: Button
@@ -47,8 +49,10 @@ class MainActivity : AppCompatActivity() {
         fontValue = findViewById(R.id.fontValue)
         spacingValue = findViewById(R.id.spacingValue)
         previewName1 = findViewById(R.id.previewName1)
+        previewSep1 = findViewById(R.id.previewSep1)
         previewValue1 = findViewById(R.id.previewValue1)
         previewName2 = findViewById(R.id.previewName2)
+        previewSep2 = findViewById(R.id.previewSep2)
         previewValue2 = findViewById(R.id.previewValue2)
         previewRow2 = findViewById(R.id.previewRow2)
         testBtn = findViewById(R.id.testBtn)
@@ -111,7 +115,10 @@ class MainActivity : AppCompatActivity() {
             .ifBlank { WidgetPrefs.DEFAULT_DEVICE2_LABEL }
 
         val font = fontSp.toFloat()
-        for (view in listOf(previewName1, previewValue1, previewName2, previewValue2)) {
+        for (view in listOf(
+            previewName1, previewSep1, previewValue1,
+            previewName2, previewSep2, previewValue2
+        )) {
             view.setTextSize(TypedValue.COMPLEX_UNIT_SP, font)
         }
     }
