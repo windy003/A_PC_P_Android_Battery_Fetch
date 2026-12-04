@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
@@ -61,12 +62,23 @@ class BatteryHttpService : Service() {
     private fun currentBatteryJson(): String {
         val bm = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
         val level = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        val charging = bm.isCharging
+
+        // 某些三星机型插电充电时 BatteryManager.isCharging 仍可能返回 false,
+        // 因此再用电池广播里的充电状态 / 是否插电兜底检测。
+        val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val status = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val plugged = battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+        val charging = bm.isCharging ||
+            status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL ||
+            plugged != 0
+
         return JSONObject().apply {
             put("deviceId", deviceId())
             put("name", prefs.getString("name", Build.MODEL))
             put("battery", level)
             put("charging", charging)
+            put("plugged", plugged)
         }.toString()
     }
 

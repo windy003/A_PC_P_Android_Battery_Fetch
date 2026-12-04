@@ -6,6 +6,7 @@
   * 图标底色按设备区分(config.json 里配置),数字就是电量百分比
   * 鼠标悬停看完整信息,左键单击 = 立即刷新,右键 = 菜单
   * 粉 = 三折叠,棕 = S22 Ultra(默认配置,可自行修改)
+  * 未充电时电量数字为白色;充电中为黑色
 
 运行:
   pip install -r requirements.txt
@@ -46,6 +47,9 @@ ICON_SIZE = 32
 OFFLINE_BG = (107, 114, 128)   # 设备离线:灰
 ERROR_BG = (185, 28, 28)       # 连不上服务器:红
 EMPTY_BG = (75, 85, 99)        # 没有设备:蓝灰
+
+ONLINE_TEXT_COLOR = (255, 255, 255)   # 未充电电量数字:白
+CHARGING_TEXT_COLOR = (0, 0, 0)       # 充电中电量数字:黑
 
 FONT_CANDIDATES = (
     Path(r"C:\Windows\Fonts\arialbd.ttf"),
@@ -108,9 +112,12 @@ def _fit_font(draw: ImageDraw.ImageDraw, text: str,
     return _font(6)
 
 
-def render_icon(text: str, bg: tuple[int, int, int]) -> Image.Image:
-    """圆角色块 + 白色粗体数字,例如电量 '82'。
+def render_icon(text: str, bg: tuple[int, int, int],
+                text_color: tuple[int, int, int] = ONLINE_TEXT_COLOR
+                ) -> Image.Image:
+    """圆角色块 + 粗体数字,例如电量 '82'。
 
+    未充电时 text_color 为白色,充电中传黑色;
     Windows 任务栏托盘只有 16~32px,所以只画一个颜色块和数字,
     不画电池壳、百分号等细节(会糊成一团),完整信息放在 tooltip 里。
     """
@@ -126,7 +133,7 @@ def render_icon(text: str, bg: tuple[int, int, int]) -> Image.Image:
     w, h = box[2] - box[0], box[3] - box[1]
     draw.text(
         ((ICON_SIZE - w) / 2 - box[0], (ICON_SIZE - h) / 2 - box[1]),
-        text, font=font, fill=(255, 255, 255, 255),
+        text, font=font, fill=text_color + (255,),
     )
     return img
 
@@ -223,7 +230,7 @@ class DeviceState:
     updated: float = 0.0          # 最近一次拿到在线数据的时刻
     stale: bool = False           # 最近一次查询服务器失败
     icon: Optional[pystray.Icon] = None
-    rendered: Optional[tuple[str, tuple[int, int, int]]] = field(
+    rendered: Optional[tuple[str, tuple[int, int, int], tuple[int, int, int]]] = field(
         default=None, repr=False)
 
     # -- 展示文本 -----------------------------------------------------------
@@ -234,6 +241,12 @@ class DeviceState:
 
     def badge_color(self) -> tuple[int, int, int]:
         return self.color if self.online else OFFLINE_BG
+
+    def icon_text_color(self) -> tuple[int, int, int]:
+        """在线且正在充电时,电量数字用黑色;否则白色。"""
+        if self.online and self.charging and self.battery is not None:
+            return CHARGING_TEXT_COLOR
+        return ONLINE_TEXT_COLOR
 
     def status_text(self) -> str:
         if not self.online:
@@ -349,11 +362,11 @@ class BatteryTray:
     def _create_device_icon(self, ds: DeviceState) -> None:
         ds.icon = pystray.Icon(
             self._icon_name(ds.key),
-            render_icon(ds.icon_text(), ds.badge_color()),
+            render_icon(ds.icon_text(), ds.badge_color(), ds.icon_text_color()),
             ds.tooltip(),
             self._device_menu(ds),
         )
-        ds.rendered = (ds.icon_text(), ds.badge_color())
+        ds.rendered = (ds.icon_text(), ds.badge_color(), ds.icon_text_color())
         ds.icon.run_detached()
         log.info("已创建设备托盘图标: %s (%s)", ds.label, ds.key)
         # run_detached 后 setup 线程里才显示,这里不用等
@@ -361,7 +374,7 @@ class BatteryTray:
     def _update_device_icon(self, ds: DeviceState) -> None:
         if ds.icon is None:
             return
-        current = (ds.icon_text(), ds.badge_color())
+        current = (ds.icon_text(), ds.badge_color(), ds.icon_text_color())
         if current != ds.rendered:
             try:
                 ds.icon.icon = render_icon(*current)
