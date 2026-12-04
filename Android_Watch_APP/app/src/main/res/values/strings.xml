@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">手表电量</string>
+    <string name="tile_name">电量小部件</string>
+    <string name="tile_description">点“获取”刷新三和 s22u 的电量</string>
+</resources>
