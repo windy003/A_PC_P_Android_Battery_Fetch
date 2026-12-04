@@ -242,6 +242,8 @@ class BatteryTileService : TileService() {
         row == null -> "—"
         !row.online -> "离线"
         row.battery == null -> "--"
+        // 充电中：数字后面加闪电 emoji（️ 保证按彩色 emoji 渲染）
+        row.charging -> "${row.battery}⚡️"
         else -> row.battery.toString()
     }
 
