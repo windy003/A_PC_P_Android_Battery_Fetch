@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.batterystats"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "2026/12/4-2"
+        versionCode = 3
+        versionName = "2026/12/4-3"
     }
     buildTypes {
         release {

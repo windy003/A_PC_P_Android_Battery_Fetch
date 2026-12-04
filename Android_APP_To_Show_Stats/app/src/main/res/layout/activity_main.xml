@@ -38,7 +38,7 @@
 
         <TextView
             style="@style/HintText"
-            android:text="留空就使用默认地址 http://192.168.2.56:5010。手机和电脑要在同一个 WiFi 下；小部件固定每 1 分钟自动刷新一次。" />
+            android:text="留空就使用默认地址 http://192.168.2.56:5010。手机和电脑要在同一个 WiFi 下；小部件固定每 1 分钟自动刷新一次，底部的 00:00 计时显示距离上次成功刷新过了多久。" />
 
         <!-- 设备 -->
         <TextView
@@ -109,7 +109,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="字体大小" />
+                android:text="电量字体大小" />
 
             <TextView
                 android:id="@+id/fontValue"
@@ -150,6 +150,32 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="12dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="计时字体大小" />
+
+            <TextView
+                android:id="@+id/timerFontValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/brand"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/timerFontSeek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
         <!-- 预览 -->
         <TextView
             style="@style/FieldLabel"
@@ -161,7 +187,7 @@
             android:layout_height="88dp"
             android:layout_marginTop="4dp"
             android:background="@drawable/widget_background"
-            android:gravity="center_vertical"
+            android:gravity="bottom|center_horizontal"
             android:orientation="vertical"
             android:padding="4dp">
 
@@ -248,6 +274,17 @@
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/previewTimer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
+                android:text="00:00"
+                android:textColor="@color/widget_timer"
+                android:textSize="8sp" />
         </LinearLayout>
 
         <!-- 操作 -->

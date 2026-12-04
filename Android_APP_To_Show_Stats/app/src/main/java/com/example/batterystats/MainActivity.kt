@@ -21,14 +21,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var device2Match: EditText
     private lateinit var fontSeek: SeekBar
     private lateinit var spacingSeek: SeekBar
+    private lateinit var timerFontSeek: SeekBar
     private lateinit var fontValue: TextView
     private lateinit var spacingValue: TextView
+    private lateinit var timerFontValue: TextView
     private lateinit var previewName1: TextView
     private lateinit var previewSep1: TextView
     private lateinit var previewValue1: TextView
     private lateinit var previewName2: TextView
     private lateinit var previewSep2: TextView
     private lateinit var previewValue2: TextView
+    private lateinit var previewTimer: TextView
     private lateinit var previewRow2: LinearLayout
     private lateinit var testBtn: Button
     private lateinit var status: TextView
@@ -46,14 +49,17 @@ class MainActivity : AppCompatActivity() {
         device2Match = findViewById(R.id.device2Match)
         fontSeek = findViewById(R.id.fontSeek)
         spacingSeek = findViewById(R.id.spacingSeek)
+        timerFontSeek = findViewById(R.id.timerFontSeek)
         fontValue = findViewById(R.id.fontValue)
         spacingValue = findViewById(R.id.spacingValue)
+        timerFontValue = findViewById(R.id.timerFontValue)
         previewName1 = findViewById(R.id.previewName1)
         previewSep1 = findViewById(R.id.previewSep1)
         previewValue1 = findViewById(R.id.previewValue1)
         previewName2 = findViewById(R.id.previewName2)
         previewSep2 = findViewById(R.id.previewSep2)
         previewValue2 = findViewById(R.id.previewValue2)
+        previewTimer = findViewById(R.id.previewTimer)
         previewRow2 = findViewById(R.id.previewRow2)
         testBtn = findViewById(R.id.testBtn)
         status = findViewById(R.id.status)
@@ -69,6 +75,8 @@ class MainActivity : AppCompatActivity() {
         fontSeek.progress = prefs.fontSizeSp - WidgetPrefs.MIN_FONT_SP
         spacingSeek.max = WidgetPrefs.MAX_LINE_SPACING_DP
         spacingSeek.progress = prefs.lineSpacingDp
+        timerFontSeek.max = WidgetPrefs.MAX_TIMER_FONT_SP - WidgetPrefs.MIN_TIMER_FONT_SP
+        timerFontSeek.progress = prefs.timerFontSizeSp - WidgetPrefs.MIN_TIMER_FONT_SP
 
         val seekListener = object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -81,6 +89,7 @@ class MainActivity : AppCompatActivity() {
         }
         fontSeek.setOnSeekBarChangeListener(seekListener)
         spacingSeek.setOnSeekBarChangeListener(seekListener)
+        timerFontSeek.setOnSeekBarChangeListener(seekListener)
 
         val labelWatcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -102,9 +111,11 @@ class MainActivity : AppCompatActivity() {
     private fun updatePreview() {
         val fontSp = WidgetPrefs.MIN_FONT_SP + fontSeek.progress
         val spacingDp = spacingSeek.progress
+        val timerSp = WidgetPrefs.MIN_TIMER_FONT_SP + timerFontSeek.progress
 
         fontValue.text = "$fontSp sp"
         spacingValue.text = "$spacingDp dp"
+        timerFontValue.text = "$timerSp sp"
 
         val gapPx = dp(spacingDp.toFloat())
         previewRow2.setPadding(0, gapPx, 0, 0)
@@ -121,6 +132,7 @@ class MainActivity : AppCompatActivity() {
         )) {
             view.setTextSize(TypedValue.COMPLEX_UNIT_SP, font)
         }
+        previewTimer.setTextSize(TypedValue.COMPLEX_UNIT_SP, timerSp.toFloat())
     }
 
     private fun saveSettings() {
@@ -145,6 +157,7 @@ class MainActivity : AppCompatActivity() {
             .ifBlank { WidgetPrefs.DEFAULT_DEVICE2_MATCH }
         prefs.fontSizeSp = WidgetPrefs.MIN_FONT_SP + fontSeek.progress
         prefs.lineSpacingDp = spacingSeek.progress
+        prefs.timerFontSizeSp = WidgetPrefs.MIN_TIMER_FONT_SP + timerFontSeek.progress
 
         serverUrl.setText(url)
         updatePreview()

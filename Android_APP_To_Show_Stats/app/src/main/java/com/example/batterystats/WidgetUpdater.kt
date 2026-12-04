@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -125,6 +126,32 @@ object WidgetUpdater {
         val density = context.resources.displayMetrics.density
         val gapPx = (prefs.lineSpacingDp * density).toInt()
         views.setViewPadding(R.id.row2, 0, gapPx, 0, 0)
+
+        // 底部计时：字号单独设置，并按字号给底部留出空间，避免大字压到电量行。
+        val timerSp = prefs.timerFontSizeSp.toFloat()
+        views.setTextViewTextSize(R.id.refresh_timer, TypedValue.COMPLEX_UNIT_SP, timerSp)
+        val timerSpacePx = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_SP,
+            timerSp + 2f,   // 文字高度 + 一点间隙
+            context.resources.displayMetrics
+        ).toInt()
+        views.setViewPadding(R.id.rows, 0, 0, 0, timerSpacePx)
+
+        // 距上次成功刷新过了多久（00:00 起）。Chronometer 在桌面进程里
+        // 自己每秒走字，所以这里只给一个基准时间，不需要为了秒针频繁唤醒。
+        // 用「当前墙钟 - 上次刷新时刻」倒推出基准的 elapsedRealtime，
+        // 这样即使中间重启过手机，显示的时长也依然正确。
+        val sinceMs = if (prefs.lastUpdateMs > 0L) {
+            (System.currentTimeMillis() - prefs.lastUpdateMs).coerceAtLeast(0L)
+        } else {
+            0L
+        }
+        views.setChronometer(
+            R.id.refresh_timer,
+            SystemClock.elapsedRealtime() - sinceMs,
+            null,
+            true
+        )
 
         attachClicks(context, views)
         return views

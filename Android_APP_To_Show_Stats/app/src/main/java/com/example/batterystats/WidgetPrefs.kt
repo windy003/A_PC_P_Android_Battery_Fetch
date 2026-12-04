@@ -37,6 +37,14 @@ class WidgetPrefs(context: Context) {
             .putInt(KEY_LINE_SPACING, value.coerceIn(0, MAX_LINE_SPACING_DP))
             .apply()
 
+    /** 底部计时文字的字体大小，和电量字体分开设置。 */
+    var timerFontSizeSp: Int
+        get() = prefs.getInt(KEY_TIMER_FONT_SIZE, DEFAULT_TIMER_FONT_SP)
+            .coerceIn(MIN_TIMER_FONT_SP, MAX_TIMER_FONT_SP)
+        set(value) = prefs.edit()
+            .putInt(KEY_TIMER_FONT_SIZE, value.coerceIn(MIN_TIMER_FONT_SP, MAX_TIMER_FONT_SP))
+            .apply()
+
     var device1Label: String
         get() = prefs.getString(KEY_DEVICE1_LABEL, DEFAULT_DEVICE1_LABEL).orEmpty()
         set(value) = prefs.edit().putString(KEY_DEVICE1_LABEL, value.trim()).apply()
@@ -95,6 +103,10 @@ class WidgetPrefs(context: Context) {
         const val MAX_LINE_SPACING_DP = 12
         const val DEFAULT_LINE_SPACING_DP = 1
 
+        const val MIN_TIMER_FONT_SP = 6
+        const val MAX_TIMER_FONT_SP = 16
+        const val DEFAULT_TIMER_FONT_SP = 8
+
         /** 默认服务器：运行 Server/app.py 的电脑（当前为该电脑的局域网 IP）。 */
         const val DEFAULT_SERVER_URL = "http://192.168.2.56:5010"
 
@@ -109,6 +121,7 @@ class WidgetPrefs(context: Context) {
         private const val KEY_SERVER = "server_url"
         private const val KEY_FONT_SIZE = "font_size_sp"
         private const val KEY_LINE_SPACING = "line_spacing_dp"
+        private const val KEY_TIMER_FONT_SIZE = "timer_font_size_sp"
         private const val KEY_DEVICE1_LABEL = "device1_label"
         private const val KEY_DEVICE1_MATCH = "device1_match"
         private const val KEY_DEVICE2_LABEL = "device2_label"
