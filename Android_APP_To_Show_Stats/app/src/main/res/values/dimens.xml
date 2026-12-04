@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 顶部标题字号 -->
+    <dimen name="widget_title_sp">8sp</dimen>
+    <!-- 电量行上方为标题预留的高度 -->
+    <dimen name="widget_title_space">10dp</dimen>
+</resources>

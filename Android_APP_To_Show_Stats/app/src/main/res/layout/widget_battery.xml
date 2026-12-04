@@ -6,13 +6,28 @@
     android:background="@drawable/widget_background"
     android:padding="4dp">
 
-    <!-- 电量两行：在剩余空间里垂直居中，底部留出计时的高度 -->
+    <!-- 顶部标题 -->
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="@string/widget_title"
+        android:textColor="@color/widget_title"
+        android:textSize="@dimen/widget_title_sp" />
+
+    <!-- 电量两行：在剩余空间里垂直居中，顶部留出标题、底部留出计时的高度 -->
     <LinearLayout
         android:id="@+id/rows"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center"
         android:orientation="vertical"
+        android:paddingTop="@dimen/widget_title_space"
         android:paddingBottom="10dp">
 
         <LinearLayout

@@ -135,7 +135,10 @@ object WidgetUpdater {
             timerSp + 2f,   // 文字高度 + 一点间隙
             context.resources.displayMetrics
         ).toInt()
-        views.setViewPadding(R.id.rows, 0, 0, 0, timerSpacePx)
+        // setViewPadding 会覆盖 XML 里的四个方向内边距，所以标题预留的顶部空间
+        // 也要在这里一起设置。
+        val titleSpacePx = context.resources.getDimensionPixelSize(R.dimen.widget_title_space)
+        views.setViewPadding(R.id.rows, 0, titleSpacePx, 0, timerSpacePx)
 
         // 距上次成功刷新过了多久（00:00 起）。Chronometer 在桌面进程里
         // 自己每秒走字，所以这里只给一个基准时间，不需要为了秒针频繁唤醒。
