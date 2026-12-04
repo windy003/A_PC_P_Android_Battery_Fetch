@@ -12,3 +12,6 @@ Android_Watch_APP/app/build/
 Android_Watch_APP/.gradle/
 Android_Watch_APP/.idea/
 Android_Watch_APP/build/
+
+
+Server/__pycache__

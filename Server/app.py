@@ -137,13 +137,18 @@ def battery_api(key):
     """单设备电量:返回纯文本数字(如 82),离线返回 503 + offline。"""
     device_id, info = _find_device(key)
     if info is None:
-        return "unknown device", 404, {"Cache-Control": "no-store"}
+        return "unknown device", 404, {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "no-store",
+        }
 
     result = _query_one(device_id, info)
-    headers = {"Cache-Control": "no-store"}
+    headers = {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+    }
     if not result["online"] or result["battery"] is None:
         return "offline", 503, headers
-    headers["Content-Type"] = "text/plain; charset=utf-8"
     return str(result["battery"]), 200, headers
 
 
