@@ -105,11 +105,11 @@ object WidgetUpdater {
 
         val views = RemoteViews(context.packageName, R.layout.widget_battery)
 
-        views.setTextViewText(R.id.device1_name, nameText(prefs.device1.label, first))
+        views.setTextViewText(R.id.device1_name, nameText(prefs.device1.label))
         views.setTextViewText(R.id.device1_value, valueText(first))
         views.setTextColor(R.id.device1_value, valueColor(context, first))
 
-        views.setTextViewText(R.id.device2_name, nameText(prefs.device2.label, second))
+        views.setTextViewText(R.id.device2_name, nameText(prefs.device2.label))
         views.setTextViewText(R.id.device2_value, valueText(second))
         views.setTextColor(R.id.device2_value, valueColor(context, second))
 
@@ -173,15 +173,14 @@ object WidgetUpdater {
         )
     }
 
-    private fun nameText(label: String, row: Row?): String {
-        val name = label.ifBlank { "设备" }
-        return if (row?.online == true && row.charging) "$name ⚡" else name
-    }
+    private fun nameText(label: String): String = label.ifBlank { "设备" }
 
     private fun valueText(row: Row?): String = when {
         row == null -> "—"
         !row.online -> "离线"
         row.battery == null -> "--"
+        // 充电中：百分比后面加一个闪电 emoji（️ 保证按彩色 emoji 渲染）
+        row.charging -> "${row.battery}⚡️"
         else -> row.battery.toString()
     }
 
