@@ -4,7 +4,7 @@ AndroidApp_To_Get_Stats/.idea
 AndroidApp_To_Get_Stats/build
 Python_App_To_Show_Stats/__pycache__
 
-AndroidApp_To_Show_Stats/app/build
-AndroidApp_To_Show_Stats/.gradle
-AndroidApp_To_Show_Stats/.idea
-AndroidApp_To_Show_Stats/build
+Android_App_To_Show_Stats/app/build/
+Android_App_To_Show_Stats/.gradle/
+Android_App_To_Show_Stats/.idea/
+Android_App_To_Show_Stats/build/
