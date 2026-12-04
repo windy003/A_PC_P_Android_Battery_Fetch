@@ -1,0 +1,34 @@
+[
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\8.2\\com.example.batterystats.app-merged_res-20:\\layout_widget_battery.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\8.2\\com.example.batterystats.app-main-22:\\layout\\widget_battery.xml"
+    },
+    {
+        "merged": "com.example.batterystats.app-merged_res-20:/layout_activity_main.xml.flat",
+        "source": "com.example.batterystats.app-main-22:/layout/activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\8.2\\com.example.batterystats.app-merged_res-20:\\layout_activity_main.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\8.2\\com.example.batterystats.app-main-22:\\layout\\activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\8.2\\com.example.batterystats.app-merged_res-20:\\xml_battery_widget_info.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\8.2\\com.example.batterystats.app-main-22:\\xml\\battery_widget_info.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\8.2\\com.example.batterystats.app-merged_res-20:\\drawable_ic_launcher.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\8.2\\com.example.batterystats.app-main-22:\\drawable\\ic_launcher.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\8.2\\com.example.batterystats.app-merged_res-20:\\drawable_widget_background.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\8.2\\com.example.batterystats.app-main-22:\\drawable\\widget_background.xml"
+    },
+    {
+        "merged": "com.example.batterystats.app-merged_res-20:/layout_widget_battery.xml.flat",
+        "source": "com.example.batterystats.app-main-22:/layout/widget_battery.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\8.2\\com.example.batterystats.app-merged_res-20:\\layout_item_spinner.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\8.2\\com.example.batterystats.app-main-22:\\layout\\item_spinner.xml"
+    }
+]

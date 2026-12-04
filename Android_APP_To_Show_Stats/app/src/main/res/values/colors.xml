@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#FF4F8DF7</color>
+    <color name="device1">#FFC2185B</color>
+    <color name="device2">#FF8B5A2B</color>
+    <color name="widget_bg">#FFFFFFFF</color>
+    <color name="widget_value">#FF1565C0</color>
+    <color name="widget_muted">#99000000</color>
+    <color name="widget_error">#FFFF7A7A</color>
+</resources>

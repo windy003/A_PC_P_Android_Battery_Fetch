@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#FF4F8DF7</color>
+    <color name="device1">#FFC2185B</color>
+    <color name="device2">#FF8B5A2B</color>
+    <color name="widget_bg">#FFFFFFFF</color>
+    <color name="widget_error">#FFFF7A7A</color>
+    <color name="widget_muted">#99000000</color>
+    <color name="widget_value">#FF1565C0</color>
+    <string name="app_name">电量小部件</string>
+    <string name="widget_description">1×1 图标大小，显示三和 s22u 的实时电量</string>
+    <style name="FieldLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+    <style name="HintText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:alpha">0.6</item>
+    </style>
+    <style name="SectionTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingTop">24dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textColor">?attr/colorAccent</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Theme.BatteryStats" parent="Theme.AppCompat.DayNight.DarkActionBar">
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorPrimaryDark">#FF2F5DB8</item>
+        <item name="colorAccent">@color/brand</item>
+    </style>
+</resources>

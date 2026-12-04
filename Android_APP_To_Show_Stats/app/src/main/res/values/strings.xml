@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">电量小部件</string>
+    <string name="widget_description">1×1 图标大小，显示三和 s22u 的实时电量</string>
+</resources>

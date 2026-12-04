@@ -1,0 +1,123 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.example.batterystats"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="24"
+9        android:targetSdkVersion="34" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:4:5-67
+11-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:4:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:5:5-79
+12-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:5:22-76
+13    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+13-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:6:5-81
+13-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:6:22-78
+14
+15    <permission
+15-->[androidx.core:core:1.12.0] C:\Users\92892\.gradle\caches\transforms-3\d1e4a685b1001794fbcfe4ee9c157a7e\transformed\core-1.12.0\AndroidManifest.xml:22:5-24:47
+16        android:name="com.example.batterystats.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+16-->[androidx.core:core:1.12.0] C:\Users\92892\.gradle\caches\transforms-3\d1e4a685b1001794fbcfe4ee9c157a7e\transformed\core-1.12.0\AndroidManifest.xml:23:9-81
+17        android:protectionLevel="signature" />
+17-->[androidx.core:core:1.12.0] C:\Users\92892\.gradle\caches\transforms-3\d1e4a685b1001794fbcfe4ee9c157a7e\transformed\core-1.12.0\AndroidManifest.xml:24:9-44
+18
+19    <uses-permission android:name="com.example.batterystats.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+19-->[androidx.core:core:1.12.0] C:\Users\92892\.gradle\caches\transforms-3\d1e4a685b1001794fbcfe4ee9c157a7e\transformed\core-1.12.0\AndroidManifest.xml:26:5-97
+19-->[androidx.core:core:1.12.0] C:\Users\92892\.gradle\caches\transforms-3\d1e4a685b1001794fbcfe4ee9c157a7e\transformed\core-1.12.0\AndroidManifest.xml:26:22-94
+20
+21    <application
+21-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:8:5-39:19
+22        android:allowBackup="true"
+22-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:9:9-35
+23        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+23-->[androidx.core:core:1.12.0] C:\Users\92892\.gradle\caches\transforms-3\d1e4a685b1001794fbcfe4ee9c157a7e\transformed\core-1.12.0\AndroidManifest.xml:28:18-86
+24        android:debuggable="true"
+25        android:extractNativeLibs="false"
+26        android:icon="@drawable/ic_launcher"
+26-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:10:9-45
+27        android:label="@string/app_name"
+27-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:11:9-41
+28        android:supportsRtl="true"
+28-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:12:9-35
+29        android:testOnly="true"
+30        android:theme="@style/Theme.BatteryStats"
+30-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:13:9-50
+31        android:usesCleartextTraffic="true" >
+31-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:14:9-44
+32        <activity
+32-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:16:9-24:20
+33            android:name="com.example.batterystats.MainActivity"
+33-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:17:13-41
+34            android:exported="true"
+34-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:18:13-36
+35            android:label="@string/app_name" >
+35-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:19:13-45
+36            <intent-filter>
+36-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:20:13-23:29
+37                <action android:name="android.intent.action.MAIN" />
+37-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:21:17-69
+37-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:21:25-66
+38
+39                <category android:name="android.intent.category.LAUNCHER" />
+39-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:22:17-77
+39-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:22:27-74
+40            </intent-filter>
+41        </activity>
+42
+43        <receiver
+43-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:26:9-38:20
+44            android:name="com.example.batterystats.BatteryWidgetProvider"
+44-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:27:13-50
+45            android:exported="true"
+45-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:28:13-36
+46            android:label="@string/app_name" >
+46-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:29:13-45
+47            <intent-filter>
+47-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:30:13-34:29
+48                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+48-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:31:17-84
+48-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:31:25-81
+49                <action android:name="android.intent.action.BOOT_COMPLETED" />
+49-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:32:17-79
+49-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:32:25-76
+50                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+50-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:33:17-84
+50-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:33:25-81
+51            </intent-filter>
+52
+53            <meta-data
+53-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:35:13-37:63
+54                android:name="android.appwidget.provider"
+54-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:36:17-58
+55                android:resource="@xml/battery_widget_info" />
+55-->D:\files\using\Web\A_PC_P_Android_Battery_Fetch\Android_APP_To_Show_Stats\app\src\main\AndroidManifest.xml:37:17-60
+56        </receiver>
+57
+58        <provider
+58-->[androidx.emoji2:emoji2:1.2.0] C:\Users\92892\.gradle\caches\transforms-3\9dba3473c2e7ab91e493b9371a42d8d3\transformed\emoji2-1.2.0\AndroidManifest.xml:24:9-32:20
+59            android:name="androidx.startup.InitializationProvider"
+59-->[androidx.emoji2:emoji2:1.2.0] C:\Users\92892\.gradle\caches\transforms-3\9dba3473c2e7ab91e493b9371a42d8d3\transformed\emoji2-1.2.0\AndroidManifest.xml:25:13-67
+60            android:authorities="com.example.batterystats.androidx-startup"
+60-->[androidx.emoji2:emoji2:1.2.0] C:\Users\92892\.gradle\caches\transforms-3\9dba3473c2e7ab91e493b9371a42d8d3\transformed\emoji2-1.2.0\AndroidManifest.xml:26:13-68
+61            android:exported="false" >
+61-->[androidx.emoji2:emoji2:1.2.0] C:\Users\92892\.gradle\caches\transforms-3\9dba3473c2e7ab91e493b9371a42d8d3\transformed\emoji2-1.2.0\AndroidManifest.xml:27:13-37
+62            <meta-data
+62-->[androidx.emoji2:emoji2:1.2.0] C:\Users\92892\.gradle\caches\transforms-3\9dba3473c2e7ab91e493b9371a42d8d3\transformed\emoji2-1.2.0\AndroidManifest.xml:29:13-31:52
+63                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+63-->[androidx.emoji2:emoji2:1.2.0] C:\Users\92892\.gradle\caches\transforms-3\9dba3473c2e7ab91e493b9371a42d8d3\transformed\emoji2-1.2.0\AndroidManifest.xml:30:17-75
+64                android:value="androidx.startup" />
+64-->[androidx.emoji2:emoji2:1.2.0] C:\Users\92892\.gradle\caches\transforms-3\9dba3473c2e7ab91e493b9371a42d8d3\transformed\emoji2-1.2.0\AndroidManifest.xml:31:17-49
+65            <meta-data
+65-->[androidx.lifecycle:lifecycle-process:2.4.1] C:\Users\92892\.gradle\caches\transforms-3\f0090aa3e6e0adf1c9f9a46b9f8972dd\transformed\lifecycle-process-2.4.1\AndroidManifest.xml:31:13-33:52
+66                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+66-->[androidx.lifecycle:lifecycle-process:2.4.1] C:\Users\92892\.gradle\caches\transforms-3\f0090aa3e6e0adf1c9f9a46b9f8972dd\transformed\lifecycle-process-2.4.1\AndroidManifest.xml:32:17-78
+67                android:value="androidx.startup" />
+67-->[androidx.lifecycle:lifecycle-process:2.4.1] C:\Users\92892\.gradle\caches\transforms-3\f0090aa3e6e0adf1c9f9a46b9f8972dd\transformed\lifecycle-process-2.4.1\AndroidManifest.xml:33:17-49
+68        </provider>
+69    </application>
+70
+71</manifest>
