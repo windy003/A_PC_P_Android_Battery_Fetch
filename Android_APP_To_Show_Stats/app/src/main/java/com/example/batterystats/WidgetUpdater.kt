@@ -127,6 +127,15 @@ object WidgetUpdater {
         val gapPx = (prefs.lineSpacingDp * density).toInt()
         views.setViewPadding(R.id.row2, 0, gapPx, 0, 0)
 
+        // 顶部标题：字号单独设置，并按字号给顶部留出空间，避免大字压到电量行。
+        val titleSp = prefs.titleFontSizeSp.toFloat()
+        views.setTextViewTextSize(R.id.widget_title, TypedValue.COMPLEX_UNIT_SP, titleSp)
+        val titleSpacePx = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_SP,
+            titleSp + 2f,   // 文字高度 + 一点间隙
+            context.resources.displayMetrics
+        ).toInt()
+
         // 底部计时：字号单独设置，并按字号给底部留出空间，避免大字压到电量行。
         val timerSp = prefs.timerFontSizeSp.toFloat()
         views.setTextViewTextSize(R.id.refresh_timer, TypedValue.COMPLEX_UNIT_SP, timerSp)
@@ -137,7 +146,6 @@ object WidgetUpdater {
         ).toInt()
         // setViewPadding 会覆盖 XML 里的四个方向内边距，所以标题预留的顶部空间
         // 也要在这里一起设置。
-        val titleSpacePx = context.resources.getDimensionPixelSize(R.dimen.widget_title_space)
         views.setViewPadding(R.id.rows, 0, titleSpacePx, 0, timerSpacePx)
 
         // 距上次成功刷新过了多久（00:00 起）。Chronometer 在桌面进程里
