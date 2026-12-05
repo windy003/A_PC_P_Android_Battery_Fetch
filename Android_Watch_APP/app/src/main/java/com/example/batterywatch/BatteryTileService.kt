@@ -10,11 +10,14 @@ import androidx.wear.protolayout.ModifiersBuilders
 import androidx.wear.protolayout.ResourceBuilders
 import androidx.wear.protolayout.StateBuilders
 import androidx.wear.protolayout.TimelineBuilders
+import androidx.wear.protolayout.TypeBuilders
+import androidx.wear.protolayout.expression.DynamicBuilders
 import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
 import com.google.common.util.concurrent.ListenableFuture
 import java.text.SimpleDateFormat
+import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -84,6 +87,7 @@ class BatteryTileService : TileService() {
         return TileBuilders.Tile.Builder()
             .setResourcesVersion(RESOURCES_VERSION)
             .setTileTimeline(TimelineBuilders.Timeline.fromLayoutElement(layout))
+            // 底部时间用动态表达式，由系统每秒重绘，不用唤醒 app，也不需要刷新间隔
             // 清空 state，防止 lastClickableId 残留导致每次显示都刷新
             .setState(StateBuilders.State.Builder().build())
             .build()
@@ -127,6 +131,8 @@ class BatteryTileService : TileService() {
             .addContent(fetchButton())
             .addContent(verticalSpacer(4f))
             .addContent(text(statusText, 10f, statusColor, LayoutElementBuilders.FONT_WEIGHT_NORMAL))
+            .addContent(verticalSpacer(6f))
+            .addContent(clockRow(System.currentTimeMillis()))
             .build()
 
         return LayoutElementBuilders.Box.Builder()
@@ -209,6 +215,54 @@ class BatteryTileService : TileService() {
             .build()
     }
 
+    /** 底部时间行：静态的“现在” + 每秒自动跳动的 HH:mm:ss。 */
+    private fun clockRow(nowMs: Long): LayoutElementBuilders.LayoutElement =
+        LayoutElementBuilders.Row.Builder()
+            .setWidth(DimensionBuilders.wrap())
+            .setHeight(DimensionBuilders.wrap())
+            .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
+            .addContent(text("现在", 12f, MUTED, LayoutElementBuilders.FONT_WEIGHT_NORMAL))
+            .addContent(horizontalSpacer(4f))
+            .addContent(dynamicClockText(nowMs))
+            .build()
+
+    /**
+     * HH:mm:ss 动态文本：
+     *  - 时/分/秒取自系统时钟的动态表达式，手表自己每秒重绘，不会唤醒 app；
+     *  - 不支持动态表达式的手表会退回静态字符串（构建小部件时的时刻）。
+     */
+    private fun dynamicClockText(nowMs: Long): LayoutElementBuilders.Text {
+        val zone = ZoneId.systemDefault()
+        val twoDigits = DynamicBuilders.DynamicInt32.IntFormatter.Builder()
+            .setMinIntegerDigits(2)
+            .build()
+        val now = DynamicBuilders.DynamicInstant.platformTimeWithSecondsPrecision()
+        val dynamicText = now.getHour(zone).format(twoDigits)
+            .concat(DynamicBuilders.DynamicString.constant(":"))
+            .concat(now.getMinute(zone).format(twoDigits))
+            .concat(DynamicBuilders.DynamicString.constant(":"))
+            .concat(now.getSecond(zone).format(twoDigits))
+
+        return LayoutElementBuilders.Text.Builder()
+            .setText(
+                TypeBuilders.StringProp.Builder(formatClock(nowMs))
+                    .setDynamicValue(dynamicText)
+                    .build()
+            )
+            // 预留最宽情况“00:00:00”的宽度，避免每秒数字变化时布局抖动
+            .setLayoutConstraintsForDynamicText(
+                TypeBuilders.StringLayoutConstraint.Builder("00:00:00").build()
+            )
+            .setFontStyle(
+                LayoutElementBuilders.FontStyle.Builder()
+                    .setSize(DimensionBuilders.sp(12f))
+                    .setColor(TIME)
+                    .setWeight(LayoutElementBuilders.FONT_WEIGHT_MEDIUM)
+                    .build()
+            )
+            .build()
+    }
+
     private fun text(
         value: String,
         sizeSp: Float,
@@ -250,6 +304,9 @@ class BatteryTileService : TileService() {
     private fun formatTime(ms: Long): String =
         SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(ms))
 
+    private fun formatClock(ms: Long): String =
+        SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(ms))
+
     private companion object {
         const val CLICK_ID = "refresh"
         const val RESOURCES_VERSION = "1"
@@ -265,5 +322,6 @@ class BatteryTileService : TileService() {
         val AMBER = ColorBuilders.argb(0xFFE0A45C.toInt())
         val RED = ColorBuilders.argb(0xFFFF6B6B.toInt())
         val BUTTON = ColorBuilders.argb(0xFF2563EB.toInt())
+        val TIME = ColorBuilders.argb(0xFFCCD6E4.toInt())
     }
 }
