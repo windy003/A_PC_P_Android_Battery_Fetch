@@ -6,7 +6,7 @@
   * 图标底色按设备区分(config.json 里配置),数字就是电量百分比
   * 鼠标悬停看完整信息,左键单击 = 立即刷新,右键 = 菜单
   * 粉 = 三折叠,棕 = S22 Ultra(默认配置,可自行修改)
-  * 未充电时电量数字为白色;充电中为黑色
+  * 未充电时电量数字为白色;充电中为蓝色
 
 运行:
   pip install -r requirements.txt
@@ -49,7 +49,7 @@ ERROR_BG = (185, 28, 28)       # 连不上服务器:红
 EMPTY_BG = (75, 85, 99)        # 没有设备:蓝灰
 
 ONLINE_TEXT_COLOR = (255, 255, 255)   # 未充电电量数字:白
-CHARGING_TEXT_COLOR = (0, 0, 0)       # 充电中电量数字:黑
+CHARGING_TEXT_COLOR = (0, 191, 255)   # 充电中电量数字:蓝
 
 FONT_CANDIDATES = (
     Path(r"C:\Windows\Fonts\arialbd.ttf"),
@@ -117,7 +117,7 @@ def render_icon(text: str, bg: tuple[int, int, int],
                 ) -> Image.Image:
     """圆角色块 + 粗体数字,例如电量 '82'。
 
-    未充电时 text_color 为白色,充电中传黑色;
+    未充电时 text_color 为白色,充电中传蓝色;
     Windows 任务栏托盘只有 16~32px,所以只画一个颜色块和数字,
     不画电池壳、百分号等细节(会糊成一团),完整信息放在 tooltip 里。
     """
@@ -243,7 +243,7 @@ class DeviceState:
         return self.color if self.online else OFFLINE_BG
 
     def icon_text_color(self) -> tuple[int, int, int]:
-        """在线且正在充电时,电量数字用黑色;否则白色。"""
+        """在线且正在充电时,电量数字用蓝色;否则白色。"""
         if self.online and self.charging and self.battery is not None:
             return CHARGING_TEXT_COLOR
         return ONLINE_TEXT_COLOR
