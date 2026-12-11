@@ -17,7 +17,7 @@ import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
 import com.google.common.util.concurrent.ListenableFuture
 import java.text.SimpleDateFormat
-import java.time.ZoneId
+import java.time.Instant
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -87,7 +87,7 @@ class BatteryTileService : TileService() {
         return TileBuilders.Tile.Builder()
             .setResourcesVersion(RESOURCES_VERSION)
             .setTileTimeline(TimelineBuilders.Timeline.fromLayoutElement(layout))
-            // 底部时间用动态表达式，由系统每秒重绘，不用唤醒 app，也不需要刷新间隔
+            // 底部“刷新后”计时用动态表达式，由系统每秒重绘，不用唤醒 app，也不需要刷新间隔
             // 清空 state，防止 lastClickableId 残留导致每次显示都刷新
             .setState(StateBuilders.State.Builder().build())
             .build()
@@ -131,8 +131,8 @@ class BatteryTileService : TileService() {
             .addContent(fetchButton())
             .addContent(verticalSpacer(4f))
             .addContent(text(statusText, 10f, statusColor, LayoutElementBuilders.FONT_WEIGHT_NORMAL))
-            .addContent(verticalSpacer(6f))
-            .addContent(clockRow(System.currentTimeMillis()))
+            .addContent(verticalSpacer(4f))
+            .addContent(elapsedRow(prefs.lastUpdateMs))
             .build()
 
         return LayoutElementBuilders.Box.Builder()
@@ -215,41 +215,56 @@ class BatteryTileService : TileService() {
             .build()
     }
 
-    /** 底部时间行：静态的“现在” + 每秒自动跳动的 HH:mm:ss。 */
-    private fun clockRow(nowMs: Long): LayoutElementBuilders.LayoutElement =
+    /** “刷新后”行：距上次成功刷新过了多久，每秒自动跳动。 */
+    private fun elapsedRow(anchorMs: Long): LayoutElementBuilders.LayoutElement =
         LayoutElementBuilders.Row.Builder()
             .setWidth(DimensionBuilders.wrap())
             .setHeight(DimensionBuilders.wrap())
             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
-            .addContent(text("现在", 12f, MUTED, LayoutElementBuilders.FONT_WEIGHT_NORMAL))
+            .addContent(text("刷新后", 12f, MUTED, LayoutElementBuilders.FONT_WEIGHT_NORMAL))
             .addContent(horizontalSpacer(4f))
-            .addContent(dynamicClockText(nowMs))
+            .addContent(
+                if (anchorMs > 0) {
+                    dynamicElapsedText(anchorMs)
+                } else {
+                    text("--:--", 12f, TIME, LayoutElementBuilders.FONT_WEIGHT_MEDIUM)
+                }
+            )
             .build()
 
     /**
-     * HH:mm:ss 动态文本：
-     *  - 时/分/秒取自系统时钟的动态表达式，手表自己每秒重绘，不会唤醒 app；
-     *  - 不支持动态表达式的手表会退回静态字符串（构建小部件时的时刻）。
+     * 距上次刷新的时长 HH:mm:ss：
+     *  - 用“上次刷新时刻 → 系统当前时刻”的动态表达式，手表自己每秒重绘；
+     *  - 刷新成功后会以新的刷新时刻重建，于是自动从 00:00:00 开始；
+     *  - 不支持动态表达式的手表会退回构建小部件时的静态值。
      */
-    private fun dynamicClockText(nowMs: Long): LayoutElementBuilders.Text {
-        val zone = ZoneId.systemDefault()
+    private fun dynamicElapsedText(anchorMs: Long): LayoutElementBuilders.Text {
         val twoDigits = DynamicBuilders.DynamicInt32.IntFormatter.Builder()
             .setMinIntegerDigits(2)
             .build()
-        val now = DynamicBuilders.DynamicInstant.platformTimeWithSecondsPrecision()
-        val dynamicText = now.getHour(zone).format(twoDigits)
+        val totalSeconds = DynamicBuilders.DynamicInstant
+            .withSecondsPrecision(Instant.ofEpochMilli(anchorMs))
+            .durationUntil(DynamicBuilders.DynamicInstant.platformTimeWithSecondsPrecision())
+            .toIntSeconds()
+        // 用总秒数换算，超过一天也不会像 getHoursPart() 那样绕回 0 点
+        val hours = totalSeconds.div(3600)
+        val minutes = totalSeconds.div(60).rem(60)
+        val seconds = totalSeconds.rem(60)
+        val dynamicText = hours.format(twoDigits)
             .concat(DynamicBuilders.DynamicString.constant(":"))
-            .concat(now.getMinute(zone).format(twoDigits))
+            .concat(minutes.format(twoDigits))
             .concat(DynamicBuilders.DynamicString.constant(":"))
-            .concat(now.getSecond(zone).format(twoDigits))
+            .concat(seconds.format(twoDigits))
 
         return LayoutElementBuilders.Text.Builder()
             .setText(
-                TypeBuilders.StringProp.Builder(formatClock(nowMs))
+                TypeBuilders.StringProp.Builder(
+                    formatElapsed(System.currentTimeMillis() - anchorMs)
+                )
                     .setDynamicValue(dynamicText)
                     .build()
             )
-            // 预留最宽情况“00:00:00”的宽度，避免每秒数字变化时布局抖动
+            // 预留“00:00:00”的宽度，避免每秒数字变化时布局抖动
             .setLayoutConstraintsForDynamicText(
                 TypeBuilders.StringLayoutConstraint.Builder("00:00:00").build()
             )
@@ -304,8 +319,14 @@ class BatteryTileService : TileService() {
     private fun formatTime(ms: Long): String =
         SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(ms))
 
-    private fun formatClock(ms: Long): String =
-        SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(ms))
+    /** 静态兜底：把“距上次刷新的毫秒数”格式化成 HH:mm:ss。 */
+    private fun formatElapsed(elapsedMs: Long): String {
+        val totalSeconds = (elapsedMs / 1000).coerceAtLeast(0)
+        val hours = totalSeconds / 3600
+        val minutes = totalSeconds % 3600 / 60
+        val seconds = totalSeconds % 60
+        return String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds)
+    }
 
     private companion object {
         const val CLICK_ID = "refresh"
