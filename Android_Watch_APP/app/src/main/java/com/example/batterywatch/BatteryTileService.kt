@@ -16,9 +16,7 @@ import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
 import com.google.common.util.concurrent.ListenableFuture
-import java.text.SimpleDateFormat
 import java.time.Instant
-import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
 
@@ -100,15 +98,6 @@ class BatteryTileService : TileService() {
         val first = ServerClient.findDevice(rows, DEVICE1_KEYWORDS)
         val second = ServerClient.findDevice(rows, DEVICE2_KEYWORDS)
 
-        val statusText = when {
-            prefs.lastError != null && prefs.lastUpdateMs > 0 ->
-                "获取失败 · 上次 ${formatTime(prefs.lastUpdateMs)}"
-            prefs.lastError != null -> "获取失败 · 再点一次"
-            prefs.lastUpdateMs > 0 -> "上次 ${formatTime(prefs.lastUpdateMs)}"
-            else -> "点下方“获取”按钮"
-        }
-        val statusColor = if (prefs.lastError != null) RED else MUTED
-
         val content = LayoutElementBuilders.Column.Builder()
             .setWidth(DimensionBuilders.expand())
             .setHeight(DimensionBuilders.wrap())
@@ -129,9 +118,7 @@ class BatteryTileService : TileService() {
             .addContent(deviceRow("s22u", second, AMBER))
             .addContent(verticalSpacer(10f))
             .addContent(fetchButton())
-            .addContent(verticalSpacer(4f))
-            .addContent(text(statusText, 10f, statusColor, LayoutElementBuilders.FONT_WEIGHT_NORMAL))
-            .addContent(verticalSpacer(4f))
+            .addContent(verticalSpacer(6f))
             .addContent(elapsedRow(prefs.lastUpdateMs))
             .build()
 
@@ -316,9 +303,6 @@ class BatteryTileService : TileService() {
         else -> row.battery.toString()
     }
 
-    private fun formatTime(ms: Long): String =
-        SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(ms))
-
     /** 静态兜底：把“距上次刷新的毫秒数”格式化成 HH:mm:ss。 */
     private fun formatElapsed(elapsedMs: Long): String {
         val totalSeconds = (elapsedMs / 1000).coerceAtLeast(0)
@@ -341,7 +325,6 @@ class BatteryTileService : TileService() {
         val BLUE = ColorBuilders.argb(0xFF4F8DF7.toInt())
         val PINK = ColorBuilders.argb(0xFFFF7EAF.toInt())
         val AMBER = ColorBuilders.argb(0xFFE0A45C.toInt())
-        val RED = ColorBuilders.argb(0xFFFF6B6B.toInt())
         val BUTTON = ColorBuilders.argb(0xFF2563EB.toInt())
         val TIME = ColorBuilders.argb(0xFFCCD6E4.toInt())
     }
