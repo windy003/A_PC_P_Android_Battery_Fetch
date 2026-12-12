@@ -42,6 +42,7 @@ class MainActivity : AppCompatActivity() {
             prefs.edit()
                 .putString("serverIp", serverIp.text.toString().trim())
                 .putString("name", deviceName.text.toString().trim())
+                .putBoolean("autoStart", true)
                 .apply()
             ContextCompat.startForegroundService(
                 this, Intent(this, BatteryHttpService::class.java))
@@ -51,6 +52,7 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.stopBtn).setOnClickListener {
             stopService(Intent(this, BatteryHttpService::class.java))
+            prefs.edit().putBoolean("autoStart", false).apply()
             status.text = "服务已停止"
         }
     }
