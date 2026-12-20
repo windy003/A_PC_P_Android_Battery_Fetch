@@ -44,6 +44,16 @@ class MainActivity : AppCompatActivity() {
                 this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
 
+        // 打开 App 就自动启动服务(除非用户上次点过“停止服务”)
+        if (prefs.getBoolean("autoStart", true)) {
+            prefs.edit()
+                .putString("name", deviceName.text.toString().trim().ifBlank { Build.MODEL })
+                .apply()
+            ContextCompat.startForegroundService(
+                this, Intent(this, BatteryHttpService::class.java))
+            status.text = "服务已自动启动,监听端口 ${BatteryHttpService.LISTEN_PORT}"
+        }
+
         findViewById<Button>(R.id.startBtn).setOnClickListener {
             prefs.edit()
                 .putString("name", deviceName.text.toString().trim().ifBlank { Build.MODEL })
