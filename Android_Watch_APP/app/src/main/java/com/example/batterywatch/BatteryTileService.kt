@@ -82,7 +82,12 @@ class BatteryTileService : TileService() {
                     if (slot == 1) raw1 = result.rawJson else raw2 = result.rawJson
                     successCount++
                 } catch (e: Exception) {
-                    if (firstError == null) firstError = e.message ?: e.javaClass.simpleName
+                    if (firstError == null) {
+                        val shortUrl = url.removePrefix("http://")
+                            .removePrefix("https://")
+                            .trimEnd('/')
+                        firstError = "连不上 $shortUrl"
+                    }
                 }
             }
             if (successCount > 0) {
@@ -94,7 +99,7 @@ class BatteryTileService : TileService() {
 
         val first = ServerClient.parseRows(prefs.lastDevice1Json).firstOrNull()
         val second = ServerClient.parseRows(prefs.lastDevice2Json).firstOrNull()
-        val layout = buildLayout(prefs, first, second)
+        val layout = buildLayout(prefs, first, second, prefs.lastError)
 
         return TileBuilders.Tile.Builder()
             .setResourcesVersion(RESOURCES_VERSION)
@@ -108,9 +113,10 @@ class BatteryTileService : TileService() {
     private fun buildLayout(
         prefs: WatchPrefs,
         first: ServerClient.Row?,
-        second: ServerClient.Row?
+        second: ServerClient.Row?,
+        errorText: String?
     ): LayoutElementBuilders.LayoutElement {
-        val content = LayoutElementBuilders.Column.Builder()
+        val contentBuilder = LayoutElementBuilders.Column.Builder()
             .setWidth(DimensionBuilders.expand())
             .setHeight(DimensionBuilders.wrap())
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
@@ -125,6 +131,14 @@ class BatteryTileService : TileService() {
             )
             .addContent(text("手机电量", 11f, MUTED, LayoutElementBuilders.FONT_WEIGHT_MEDIUM))
             .addContent(verticalSpacer(5f))
+        // 获取失败时在标题下显示原因,避免点了“获取”看起来毫无反应
+        if (!errorText.isNullOrBlank()) {
+            contentBuilder.addContent(
+                text(errorText, 9f, ERROR, LayoutElementBuilders.FONT_WEIGHT_MEDIUM)
+            )
+            contentBuilder.addContent(verticalSpacer(2f))
+        }
+        val content = contentBuilder
             .addContent(deviceRow("三", first, PINK))
             .addContent(verticalSpacer(3f))
             .addContent(deviceRow("s22u", second, AMBER))
@@ -336,5 +350,6 @@ class BatteryTileService : TileService() {
         val AMBER = ColorBuilders.argb(0xFFE0A45C.toInt())
         val BUTTON = ColorBuilders.argb(0xFF2563EB.toInt())
         val TIME = ColorBuilders.argb(0xFFCCD6E4.toInt())
+        val ERROR = ColorBuilders.argb(0xFFFF6B6B.toInt())
     }
 }
