@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """局域网手机电量 —— Win11 任务栏托盘显示
 
-从 Server/app.py 的 /devices 接口定时轮询,给每台手机显示一个托盘图标:
+定时轮询运行了“电量监控”App 的手机(直接访问手机上的 HTTP API,不再需要服务器),
+给每台手机显示一个托盘图标:
   * 图标底色按设备区分(config.json 里配置),数字就是电量百分比
   * 鼠标悬停看完整信息,左键单击 = 立即刷新,右键 = 菜单
   * 粉 = 三折叠,棕 = S22 Ultra(默认配置,可自行修改)
@@ -13,7 +14,8 @@
   python battery_tray.py          # 带控制台,方便看日志
   run.cmd                         # 后台运行,不弹黑框
 
-配置见同目录 config.json。
+配置见同目录 config.json:在 "servers" 里填各台手机的地址,例如
+  "servers": ["http://192.168.2.10:8080", "http://192.168.2.20:8080"]
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
+from urllib.parse import urlparse
 
 import pystray
 import requests
@@ -58,18 +61,22 @@ FONT_CANDIDATES = (
 )
 
 DEFAULT_CONFIG: dict[str, Any] = {
-    "server": "http://127.0.0.1:5010",
+    # 写死的两台手机地址(.94 = 三,.135 = s22u),运行“电量监控”App 的手机
+    "servers": [
+        "http://192.168.2.94:8080",
+        "http://192.168.2.135:8080",
+    ],
     "poll_seconds": 30,
     "request_timeout": 20,
     "devices": [
         {
-            "match": ["三折叠", "mate xt", "matext", "trifold"],
-            "label": "三折叠",
+            "match": ["三", "三折叠", "mate xt", "matext", "trifold"],
+            "label": "三",
             "color": "#E91E63",
         },
         {
             "match": ["s22u", "s22 ultra", "s22ultra", "sm-s908"],
-            "label": "S22 Ultra",
+            "label": "s22u",
             "color": "#8B5A2B",
         },
     ],
@@ -138,6 +145,19 @@ def render_icon(text: str, bg: tuple[int, int, int],
     return img
 
 
+def normalize_server(value: Any) -> str:
+    """'192.168.2.10:8080' / 'http://.../battery' -> 'http://192.168.2.10:8080'。"""
+    s = str(value or "").strip().rstrip("/")
+    if not s:
+        return ""
+    for suffix in ("/battery", "/devices"):
+        if s.lower().endswith(suffix):
+            s = s[: -len(suffix)].rstrip("/")
+    if not s.lower().startswith(("http://", "https://")):
+        s = "http://" + s
+    return s
+
+
 def parse_color(value: Any, default: tuple[int, int, int] = (30, 136, 229)
                 ) -> tuple[int, int, int]:
     """'#E91E63' / 'E91E63' / '#e16' -> (233, 30, 99)。解析失败用默认色。"""
@@ -189,7 +209,26 @@ def load_config(path: Path) -> dict[str, Any]:
         cfg["request_timeout"] = max(3, int(cfg.get("request_timeout", 20)))
     except (TypeError, ValueError):
         cfg["request_timeout"] = 20
-    cfg["server"] = str(cfg.get("server") or "").rstrip("/")
+
+    # 新配置用 servers(列表);兼容旧的 server(单个字符串或列表)
+    raw_servers = data.get("servers")
+    if raw_servers is None:
+        raw_servers = data.get("server")
+    if raw_servers is None:
+        raw_servers = DEFAULT_CONFIG["servers"]  # 没配置时用写死的两个地址
+    if isinstance(raw_servers, str):
+        raw_servers = [raw_servers]
+    if not isinstance(raw_servers, list):
+        raw_servers = []
+    servers: list[str] = []
+    for item in raw_servers:
+        normalized = normalize_server(item)
+        if normalized and normalized not in servers:
+            servers.append(normalized)
+    if not servers:
+        servers = [normalize_server(item) for item in DEFAULT_CONFIG["servers"]]
+    cfg["servers"] = servers
+    cfg.pop("server", None)
     return cfg
 
 
@@ -224,6 +263,7 @@ class DeviceState:
     label: str
     color: tuple[int, int, int]
     ip: str = ""
+    source: str = ""              # 这台设备来自哪个手机地址
     battery: Optional[int] = None
     charging: Optional[bool] = None
     online: bool = False
@@ -267,7 +307,7 @@ class DeviceState:
         if self.updated:
             text += f" · {time.strftime('%H:%M:%S', time.localtime(self.updated))}"
         if self.stale:
-            text += " · 服务器未连接"
+            text += " · 未连接"
         return text[:120]
 
 
@@ -292,7 +332,7 @@ class BatteryTray:
         return Menu(
             MenuItem(lambda item: ds.status_text(), None, enabled=False),
             MenuItem("刷新(&S)", lambda icon, item: self._wake.set(), default=True),
-            MenuItem("打开服务器网页", self._open_web),
+            MenuItem("打开手机地址", self._open_web),
             MenuItem("重新加载配置", self._reload_config),
             Menu.SEPARATOR,
             MenuItem("重启(&R)", self._request_restart),
@@ -303,7 +343,7 @@ class BatteryTray:
         return Menu(
             MenuItem(lambda item: self.status_text, None, enabled=False),
             MenuItem("刷新(&S)", lambda icon, item: self._wake.set(), default=True),
-            MenuItem("打开服务器网页", self._open_web),
+            MenuItem("打开手机地址", self._open_web),
             MenuItem("重新加载配置", self._reload_config),
             Menu.SEPARATOR,
             MenuItem("重启(&R)", self._request_restart),
@@ -312,9 +352,9 @@ class BatteryTray:
 
     # -- 菜单动作 -----------------------------------------------------------
     def _open_web(self, icon=None, item=None) -> None:
-        url = self.config.get("server") or ""
-        if url:
-            webbrowser.open(url)
+        servers = self.config.get("servers") or []
+        if servers:
+            webbrowser.open(servers[0])
 
     def _reload_config(self, icon=None, item=None) -> None:
         try:
@@ -413,44 +453,82 @@ class BatteryTray:
             self.placeholder_kind = None
 
     # -- 数据 ---------------------------------------------------------------
-    def _fetch_devices(self) -> list[dict[str, Any]]:
-        url = f"{self.config['server']}/devices"
+    def _fetch_server(self, server: str) -> list[dict[str, Any]]:
+        """从一台手机拿电量。优先 /battery(单对象),404 时退回 /devices(数组)。"""
+        base = normalize_server(server)
+        timeout = self.config["request_timeout"]
         with requests.Session() as session:
             session.trust_env = False  # 绕开系统代理,局域网直连
             resp = session.get(
-                url,
-                timeout=self.config["request_timeout"],
+                f"{base}/battery",
+                timeout=timeout,
                 proxies={"http": None, "https": None},
             )
+            if resp.status_code == 404:
+                resp = session.get(
+                    f"{base}/devices",
+                    timeout=timeout,
+                    proxies={"http": None, "https": None},
+                )
             resp.raise_for_status()
             data = resp.json()
+        if isinstance(data, dict):
+            data = [data]
         if not isinstance(data, list):
-            raise ValueError("/devices 返回的不是数组")
-        return data
+            raise ValueError("手机接口返回的不是 JSON 对象")
+        host = urlparse(base).hostname or ""
+        rows: list[dict[str, Any]] = []
+        for row in data:
+            if not isinstance(row, dict):
+                continue
+            item = dict(row)
+            item.setdefault("online", True)
+            if not item.get("ip") and host:
+                item["ip"] = host
+            item["_server"] = base
+            rows.append(item)
+        return rows
 
     def _refresh_once(self) -> None:
-        try:
-            rows = self._fetch_devices()
-        except Exception as exc:  # noqa: BLE001
-            log.warning("查询服务器失败: %s", exc)
+        servers = self.config.get("servers") or []
+        if not servers:
             for ds in self.devices.values():
                 ds.stale = True
                 self._update_device_icon(ds)
-            if not self.devices:
-                self._set_placeholder(
-                    "!", ERROR_BG,
-                    f"连不上服务器 {self.config['server']}(请先启动 Server/app.py)",
-                    "error")
+            self._set_placeholder(
+                "—", EMPTY_BG,
+                "请先在 config.json 的 servers 里填写手机地址，"
+                "例如 http://192.168.2.10:8080",
+                "empty")
             return
 
-        self._apply_rows(rows)
+        rows: list[dict[str, Any]] = []
+        failed: set[str] = set()
+        success_count = 0
+        for server in servers:
+            try:
+                rows.extend(self._fetch_server(server))
+                success_count += 1
+            except Exception as exc:  # noqa: BLE001
+                failed.add(normalize_server(server))
+                log.warning("查询手机 %s 失败: %s", server, exc)
+
+        self._apply_rows(rows, failed)
+
         if not self.devices:
-            self._set_placeholder("—", EMPTY_BG,
-                                  "服务器上没有已注册的设备", "empty")
+            if success_count == 0:
+                status = (f"连不上手机 {', '.join(servers)}"
+                          "（请确认手机上的“电量监控”App 服务已启动，且在同一 WiFi）")
+                self._set_placeholder("!", ERROR_BG, status, "error")
+            else:
+                self._set_placeholder("—", EMPTY_BG,
+                                      "手机接口已响应，但没有返回设备信息", "empty")
         else:
             self._remove_placeholder()
 
-    def _apply_rows(self, rows: list[dict[str, Any]]) -> None:
+    def _apply_rows(self, rows: list[dict[str, Any]],
+                    failed_servers: Optional[set[str]] = None) -> None:
+        failed_servers = failed_servers or set()
         seen: set[str] = set()
         for row in rows:
             if not isinstance(row, dict):
@@ -474,6 +552,7 @@ class BatteryTray:
             ds.label = label
             ds.color = color
             ds.ip = str(row.get("ip") or ds.ip)
+            ds.source = normalize_server(row.get("_server") or ds.source)
             ds.online = bool(row.get("online"))
             battery = row.get("battery")
             ds.battery = int(battery) if isinstance(battery, (int, float)) else None
@@ -484,11 +563,18 @@ class BatteryTray:
                 ds.updated = time.time()
             self._update_device_icon(ds)
 
-        # 服务器上已经不存在(注销/下线)的设备,移除图标
+        # 没出现在这次结果里的设备:
+        #  - 它所在的手机本次连不上 -> 保留图标,标记“未连接”
+        #  - 手机能连上但返回里没有它 / 配置里删掉了这台手机 -> 移除图标
         for key in list(self.devices):
             if key in seen:
                 continue
-            ds = self.devices.pop(key)
+            ds = self.devices[key]
+            if ds.source and ds.source in failed_servers:
+                ds.stale = True
+                self._update_device_icon(ds)
+                continue
+            self.devices.pop(key)
             if ds.icon is not None:
                 try:
                     ds.icon.stop()
@@ -498,8 +584,10 @@ class BatteryTray:
 
     # -- 主循环 -------------------------------------------------------------
     def run(self) -> None:
-        log.info("电量托盘启动,服务器 %s,轮询间隔 %ss",
-                 self.config["server"], self.config["poll_seconds"])
+        servers = self.config.get("servers") or []
+        log.info("电量托盘启动,手机 %s,轮询间隔 %ss",
+                 ", ".join(servers) if servers else "(未配置)",
+                 self.config["poll_seconds"])
         # 先放一个占位图标,避免首轮请求前托盘里什么都没有
         self._set_placeholder("…", EMPTY_BG, "正在连接服务器…", "waiting")
         try:
@@ -561,20 +649,26 @@ def main(argv: Optional[list[str]] = None) -> int:
     app = BatteryTray(Path(args.config))
 
     if args.check:
-        try:
-            rows = app._fetch_devices()
-        except Exception as exc:  # noqa: BLE001
-            print(f"查询失败: {exc}")
+        servers = app.config.get("servers") or []
+        if not servers:
+            print("config.json 里没有配置手机地址:请在 servers 里填写,"
+                  '例如 "servers": ["http://192.168.2.10:8080"]')
             return 1
-        for row in rows:
-            if not isinstance(row, dict):
+        any_ok = False
+        for server in servers:
+            try:
+                rows = app._fetch_server(server)
+            except Exception as exc:  # noqa: BLE001
+                print(f"查询手机 {server} 失败: {exc}")
                 continue
-            label, _ = match_color(app.config, row)
-            state = f"{row.get('battery')}%" if row.get("online") else "离线"
-            print(f"{label}: {state}  ({row.get('name')} @ {row.get('ip')})")
-        if not rows:
-            print("服务器上还没有设备注册。")
-        return 0
+            any_ok = True
+            for row in rows:
+                label, _ = match_color(app.config, row)
+                state = f"{row.get('battery')}%" if row.get("online") else "离线"
+                if row.get("charging"):
+                    state += " ⚡充电中"
+                print(f"{label}: {state}  ({row.get('name')} @ {row.get('ip')})")
+        return 0 if any_ok else 1
 
     app.run()
     if app.restart_requested:

@@ -1,16 +1,19 @@
 {
-  "server": "http://192.168.2.56:5010",
+  "servers": [
+    "http://192.168.2.94:8080",
+    "http://192.168.2.135:8080"
+  ],
   "poll_seconds": 30,
   "request_timeout": 20,
   "devices": [
     {
-      "match": ["三折叠", "mate xt", "matext", "trifold"],
-      "label": "三折叠",
+      "match": ["三", "三折叠", "mate xt", "matext", "trifold"],
+      "label": "三",
       "color": "#E91E63"
     },
     {
       "match": ["s22u", "s22 ultra", "s22ultra", "sm-s908"],
-      "label": "S22 Ultra",
+      "label": "s22u",
       "color": "#8B5A2B"
     }
   ],

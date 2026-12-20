@@ -43,17 +43,30 @@ object WidgetUpdater {
     /** 阻塞式拉取；请在后台线程调用。结束后立即刷新所有小部件。 */
     fun fetchAndRender(context: Context) {
         val prefs = WidgetPrefs(context)
-        if (prefs.serverUrl.isBlank()) {
-            prefs.saveFetchError("请先打开 App 设置服务器地址")
-            renderCached(context)
-            return
+        val targets = listOf(
+            1 to prefs.device1.url,
+            2 to prefs.device2.url
+        )
+        var raw1: String? = null
+        var raw2: String? = null
+        var successCount = 0
+        var firstError: String? = null
+
+        for ((slot, url) in targets) {
+            if (url.isBlank()) continue
+            try {
+                val result = ServerClient.fetchDevices(url)
+                if (slot == 1) raw1 = result.rawJson else raw2 = result.rawJson
+                successCount++
+            } catch (e: Exception) {
+                if (firstError == null) firstError = e.message ?: e.javaClass.simpleName
+            }
         }
 
-        try {
-            val result = ServerClient.fetchDevices(prefs.serverUrl)
-            prefs.saveFetchSuccess(result.rawJson, System.currentTimeMillis())
-        } catch (e: Exception) {
-            prefs.saveFetchError(e.message ?: e.javaClass.simpleName)
+        if (successCount > 0) {
+            prefs.saveFetchSuccess(raw1, raw2, System.currentTimeMillis())
+        } else {
+            prefs.saveFetchError(firstError ?: "请先打开 App 设置手机地址")
         }
         renderCached(context)
     }
@@ -99,9 +112,8 @@ object WidgetUpdater {
 
     private fun buildViews(context: Context): RemoteViews {
         val prefs = WidgetPrefs(context)
-        val rows = ServerClient.parseRows(prefs.lastDevicesJson)
-        val first = ServerClient.findDevice(rows, prefs.device1)
-        val second = ServerClient.findDevice(rows, prefs.device2)
+        val first = ServerClient.parseRows(prefs.lastDevice1Json).firstOrNull()
+        val second = ServerClient.parseRows(prefs.lastDevice2Json).firstOrNull()
 
         val views = RemoteViews(context.packageName, R.layout.widget_battery)
 

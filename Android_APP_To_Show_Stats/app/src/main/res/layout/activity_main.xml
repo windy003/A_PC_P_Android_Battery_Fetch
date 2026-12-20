@@ -19,35 +19,14 @@
             android:text="在桌面添加小部件，实时显示两台手机的电量。"
             android:textSize="14sp" />
 
-        <!-- 服务器 -->
+        <!-- 设备 1 -->
         <TextView
             style="@style/SectionTitle"
-            android:text="服务器" />
+            android:text="设备 1" />
 
         <TextView
             style="@style/FieldLabel"
-            android:text="服务器地址（运行 Server/app.py 的电脑局域网 IP）" />
-
-        <EditText
-            android:id="@+id/serverUrl"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="http://192.168.2.56:5010"
-            android:inputType="textUri"
-            android:maxLines="1" />
-
-        <TextView
-            style="@style/HintText"
-            android:text="留空就使用默认地址 http://192.168.2.56:5010。手机和电脑要在同一个 WiFi 下；小部件固定每 1 分钟自动刷新一次，底部的 00:00 计时显示距离上次成功刷新过了多久。" />
-
-        <!-- 设备 -->
-        <TextView
-            style="@style/SectionTitle"
-            android:text="显示设备" />
-
-        <TextView
-            style="@style/FieldLabel"
-            android:text="设备 1 显示名称" />
+            android:text="显示名称" />
 
         <EditText
             android:id="@+id/device1Label"
@@ -58,18 +37,24 @@
 
         <TextView
             style="@style/FieldLabel"
-            android:text="设备 1 匹配关键字（用逗号分隔）" />
+            android:text="手机地址（“电量监控”App 里显示的 IP:端口）" />
 
         <EditText
-            android:id="@+id/device1Match"
+            android:id="@+id/device1Url"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="text"
+            android:hint="默认 192.168.2.94:8080"
+            android:inputType="textUri"
             android:maxLines="1" />
+
+        <!-- 设备 2 -->
+        <TextView
+            style="@style/SectionTitle"
+            android:text="设备 2" />
 
         <TextView
             style="@style/FieldLabel"
-            android:text="设备 2 显示名称" />
+            android:text="显示名称" />
 
         <EditText
             android:id="@+id/device2Label"
@@ -80,18 +65,19 @@
 
         <TextView
             style="@style/FieldLabel"
-            android:text="设备 2 匹配关键字（用逗号分隔）" />
+            android:text="手机地址（“电量监控”App 里显示的 IP:端口）" />
 
         <EditText
-            android:id="@+id/device2Match"
+            android:id="@+id/device2Url"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="text"
+            android:hint="默认 192.168.2.135:8080"
+            android:inputType="textUri"
             android:maxLines="1" />
 
         <TextView
             style="@style/HintText"
-            android:text="匹配的是手机 App 里的“显示名称”或 deviceId，包含任一关键字即可，不区分大小写。" />
+            android:text="在要显示电量的手机上安装并启动“电量监控”App，把它界面上显示的地址（IP:8080，也可粘贴完整地址）填到这里。默认已填好：设备 1 = 192.168.2.94:8080（三），设备 2 = 192.168.2.135:8080（s22u）；留空也会使用默认地址。两台设备要和本机在同一个 WiFi 下。\n\n小部件固定每 1 分钟自动刷新一次，底部的 00:00 计时显示距离上次成功刷新过了多久。" />
 
         <!-- 外观 -->
         <TextView

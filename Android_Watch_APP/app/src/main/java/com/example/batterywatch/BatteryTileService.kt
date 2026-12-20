@@ -71,16 +71,30 @@ class BatteryTileService : TileService() {
     private fun buildTile(refresh: Boolean): TileBuilders.Tile {
         val prefs = WatchPrefs(this)
         if (refresh) {
-            try {
-                val result = ServerClient.fetchDevices(prefs.serverUrl)
-                prefs.saveFetchSuccess(result.rawJson, System.currentTimeMillis())
-            } catch (e: Exception) {
-                prefs.saveFetchError(e.message ?: e.javaClass.simpleName)
+            var raw1: String? = null
+            var raw2: String? = null
+            var successCount = 0
+            var firstError: String? = null
+            for ((slot, url) in listOf(1 to prefs.device1Url, 2 to prefs.device2Url)) {
+                if (url.isBlank()) continue
+                try {
+                    val result = ServerClient.fetchDevices(url)
+                    if (slot == 1) raw1 = result.rawJson else raw2 = result.rawJson
+                    successCount++
+                } catch (e: Exception) {
+                    if (firstError == null) firstError = e.message ?: e.javaClass.simpleName
+                }
+            }
+            if (successCount > 0) {
+                prefs.saveFetchSuccess(raw1, raw2, System.currentTimeMillis())
+            } else {
+                prefs.saveFetchError(firstError ?: "请先在手机上设置地址")
             }
         }
 
-        val rows = ServerClient.parseRows(prefs.lastDevicesJson)
-        val layout = buildLayout(prefs, rows)
+        val first = ServerClient.parseRows(prefs.lastDevice1Json).firstOrNull()
+        val second = ServerClient.parseRows(prefs.lastDevice2Json).firstOrNull()
+        val layout = buildLayout(prefs, first, second)
 
         return TileBuilders.Tile.Builder()
             .setResourcesVersion(RESOURCES_VERSION)
@@ -93,11 +107,9 @@ class BatteryTileService : TileService() {
 
     private fun buildLayout(
         prefs: WatchPrefs,
-        rows: List<ServerClient.Row>
+        first: ServerClient.Row?,
+        second: ServerClient.Row?
     ): LayoutElementBuilders.LayoutElement {
-        val first = ServerClient.findDevice(rows, DEVICE1_KEYWORDS)
-        val second = ServerClient.findDevice(rows, DEVICE2_KEYWORDS)
-
         val content = LayoutElementBuilders.Column.Builder()
             .setWidth(DimensionBuilders.expand())
             .setHeight(DimensionBuilders.wrap())
@@ -315,9 +327,6 @@ class BatteryTileService : TileService() {
     private companion object {
         const val CLICK_ID = "refresh"
         const val RESOURCES_VERSION = "1"
-
-        val DEVICE1_KEYWORDS = listOf("三折叠", "mate xt", "matext", "trifold")
-        val DEVICE2_KEYWORDS = listOf("s22u", "s22 ultra", "s22ultra", "sm-s908")
 
         val BG = ColorBuilders.argb(0xFF0B1220.toInt())
         val WHITE = ColorBuilders.argb(0xFFFFFFFF.toInt())

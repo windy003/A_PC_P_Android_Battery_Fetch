@@ -21,7 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="4dp"
-            android:text="手表左滑到“电量小部件”，点“获取”才刷新电量。"
+            android:text="默认地址：三 = 192.168.2.94:8080，s22u = 192.168.2.135:8080（留空即用默认）。手表左滑到“电量小部件”，点“获取”才刷新电量。"
             android:textSize="11sp"
             android:alpha="0.65" />
 
@@ -29,14 +29,30 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="10dp"
-            android:text="服务器地址"
+            android:text="手机 1 地址"
             android:textSize="12sp" />
 
         <EditText
-            android:id="@+id/serverUrl"
+            android:id="@+id/device1Url"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="http://192.168.2.56:5010"
+            android:hint="默认 192.168.2.94:8080"
+            android:inputType="textUri"
+            android:maxLines="1"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="8dp"
+            android:text="手机 2 地址"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/device2Url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="默认 192.168.2.135:8080"
             android:inputType="textUri"
             android:maxLines="1"
             android:textSize="13sp" />

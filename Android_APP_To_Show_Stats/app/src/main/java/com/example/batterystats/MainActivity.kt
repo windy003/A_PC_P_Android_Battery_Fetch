@@ -14,11 +14,10 @@ import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var serverUrl: EditText
+    private lateinit var device1Url: EditText
     private lateinit var device1Label: EditText
-    private lateinit var device1Match: EditText
+    private lateinit var device2Url: EditText
     private lateinit var device2Label: EditText
-    private lateinit var device2Match: EditText
     private lateinit var fontSeek: SeekBar
     private lateinit var spacingSeek: SeekBar
     private lateinit var timerFontSeek: SeekBar
@@ -45,11 +44,10 @@ class MainActivity : AppCompatActivity() {
 
         val prefs = WidgetPrefs(this)
 
-        serverUrl = findViewById(R.id.serverUrl)
+        device1Url = findViewById(R.id.device1Url)
         device1Label = findViewById(R.id.device1Label)
-        device1Match = findViewById(R.id.device1Match)
+        device2Url = findViewById(R.id.device2Url)
         device2Label = findViewById(R.id.device2Label)
-        device2Match = findViewById(R.id.device2Match)
         fontSeek = findViewById(R.id.fontSeek)
         spacingSeek = findViewById(R.id.spacingSeek)
         timerFontSeek = findViewById(R.id.timerFontSeek)
@@ -71,11 +69,10 @@ class MainActivity : AppCompatActivity() {
         status = findViewById(R.id.status)
 
         // 填回已有设置
-        serverUrl.setText(prefs.serverUrl)
+        device1Url.setText(prefs.device1Url)
         device1Label.setText(prefs.device1Label)
-        device1Match.setText(prefs.device1Match)
+        device2Url.setText(prefs.device2Url)
         device2Label.setText(prefs.device2Label)
-        device2Match.setText(prefs.device2Match)
 
         fontSeek.max = WidgetPrefs.MAX_FONT_SP - WidgetPrefs.MIN_FONT_SP
         fontSeek.progress = prefs.fontSizeSp - WidgetPrefs.MIN_FONT_SP
@@ -148,31 +145,31 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun saveSettings() {
-        // 留空 = 使用默认服务器地址
-        val rawUrl = serverUrl.text.toString().trim()
-        val url = if (rawUrl.isBlank()) {
-            WidgetPrefs.DEFAULT_SERVER_URL
-        } else {
-            ServerClient.normalizeUrl(rawUrl)
-        }
-        serverUrl.error = null
-
         val prefs = WidgetPrefs(this)
-        prefs.serverUrl = url
+        // 留空使用默认地址；填写后自动规范成 http://IP:端口
+        val rawUrl1 = device1Url.text.toString()
+        val rawUrl2 = device2Url.text.toString()
+        prefs.device1Url = if (rawUrl1.isBlank()) {
+            WidgetPrefs.DEFAULT_DEVICE1_URL
+        } else {
+            ServerClient.normalizeUrl(rawUrl1)
+        }
+        prefs.device2Url = if (rawUrl2.isBlank()) {
+            WidgetPrefs.DEFAULT_DEVICE2_URL
+        } else {
+            ServerClient.normalizeUrl(rawUrl2)
+        }
         prefs.device1Label = device1Label.text.toString().trim()
             .ifBlank { WidgetPrefs.DEFAULT_DEVICE1_LABEL }
-        prefs.device1Match = device1Match.text.toString().trim()
-            .ifBlank { WidgetPrefs.DEFAULT_DEVICE1_MATCH }
         prefs.device2Label = device2Label.text.toString().trim()
             .ifBlank { WidgetPrefs.DEFAULT_DEVICE2_LABEL }
-        prefs.device2Match = device2Match.text.toString().trim()
-            .ifBlank { WidgetPrefs.DEFAULT_DEVICE2_MATCH }
         prefs.fontSizeSp = WidgetPrefs.MIN_FONT_SP + fontSeek.progress
         prefs.lineSpacingDp = spacingSeek.progress
         prefs.timerFontSizeSp = WidgetPrefs.MIN_TIMER_FONT_SP + timerFontSeek.progress
         prefs.titleFontSizeSp = WidgetPrefs.MIN_TITLE_FONT_SP + titleFontSeek.progress
 
-        serverUrl.setText(url)
+        device1Url.setText(prefs.device1Url)
+        device2Url.setText(prefs.device2Url)
         updatePreview()
 
         // 先按新设置重画，再触发一次联网刷新
@@ -189,37 +186,43 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun testConnection() {
-        val rawUrl = serverUrl.text.toString().trim()
-        val url = if (rawUrl.isBlank()) {
-            WidgetPrefs.DEFAULT_SERVER_URL
-        } else {
-            ServerClient.normalizeUrl(rawUrl)
+        val url1 = ServerClient.normalizeUrl(device1Url.text.toString())
+        val url2 = ServerClient.normalizeUrl(device2Url.text.toString())
+        if (url1.isBlank() && url2.isBlank()) {
+            status.text = "请先填写至少一台手机的地址"
+            return
         }
-        serverUrl.error = null
 
         testBtn.isEnabled = false
-        status.text = "正在连接 $url …"
+        status.text = "正在连接…"
+
+        val name1 = device1Label.text.toString().trim().ifBlank { WidgetPrefs.DEFAULT_DEVICE1_LABEL }
+        val name2 = device2Label.text.toString().trim().ifBlank { WidgetPrefs.DEFAULT_DEVICE2_LABEL }
+        val targets = listOf(
+            name1 to url1,
+            name2 to url2
+        )
 
         Thread {
-            try {
-                val result = ServerClient.fetchDevices(url)
-                val summary = if (result.rows.isEmpty()) {
-                    "服务器已响应，但还没有设备注册"
-                } else {
-                    result.rows.joinToString("，") { row ->
-                        val pct = when {
-                            !row.online -> "离线"
-                            row.battery != null -> "${row.battery}%"
-                            else -> "电量未知"
-                        }
-                        "${row.name} $pct"
+            val parts = mutableListOf<String>()
+            for ((name, url) in targets) {
+                if (url.isBlank()) continue
+                try {
+                    val row = ServerClient.fetchDevices(url).rows.firstOrNull()
+                    val value = when {
+                        row == null -> "无数据"
+                        !row.online -> "离线"
+                        row.battery != null -> "${row.battery}%"
+                        else -> "电量未知"
                     }
+                    parts.add("$name $value")
+                } catch (e: Exception) {
+                    parts.add("$name 连接失败(${e.message ?: e.javaClass.simpleName})")
                 }
-                ui { status.text = "连接成功：$summary" }
-            } catch (e: Exception) {
-                ui { status.text = "连接失败：${e.message ?: e.javaClass.simpleName}" }
-            } finally {
-                ui { testBtn.isEnabled = true }
+            }
+            ui {
+                status.text = "连接结果：" + parts.joinToString("，")
+                testBtn.isEnabled = true
             }
         }.start()
     }
