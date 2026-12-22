@@ -18,6 +18,16 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         WidgetUpdater.requestRefresh(context)
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        // 用户拖动边缘调整大小后，按新尺寸重新缩放内容
+        WidgetUpdater.renderCached(context)
+    }
+
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         WidgetUpdater.scheduleNext(context)

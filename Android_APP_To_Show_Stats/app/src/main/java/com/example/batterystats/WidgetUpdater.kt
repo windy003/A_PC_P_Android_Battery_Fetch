@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.SystemClock
 import android.util.TypedValue
 import android.widget.RemoteViews
@@ -19,6 +20,12 @@ object WidgetUpdater {
 
     /** 自动刷新间隔固定为 1 分钟。 */
     private const val REFRESH_INTERVAL_MS = 60_000L
+
+    /** 1×1 时的基准尺寸（dp），缩放比例以它为 1.0。 */
+    private const val REFERENCE_WIDTH_DP = 72f
+    private const val REFERENCE_HEIGHT_DP = 64f
+    private const val MIN_SCALE = 0.6f
+    private const val MAX_SCALE = 4f
 
     private const val ALARM_REQUEST_CODE = 501
     private const val OPEN_APP_REQUEST_CODE = 502
@@ -76,9 +83,8 @@ object WidgetUpdater {
         val ids = widgetIds(context)
         if (ids.isEmpty()) return
         val manager = AppWidgetManager.getInstance(context)
-        val views = buildViews(context)
         for (id in ids) {
-            manager.updateAppWidget(id, views)
+            manager.updateAppWidget(id, buildViews(context, id))
         }
     }
 
@@ -110,10 +116,13 @@ object WidgetUpdater {
         )
     }
 
-    private fun buildViews(context: Context): RemoteViews {
+    private fun buildViews(context: Context, appWidgetId: Int): RemoteViews {
         val prefs = WidgetPrefs(context)
         val first = ServerClient.parseRows(prefs.lastDevice1Json).firstOrNull()
         val second = ServerClient.parseRows(prefs.lastDevice2Json).firstOrNull()
+
+        // 1×1 基准尺寸；小部件被拉大/压小时按比例缩放所有文字和内边距。
+        val scale = widgetScale(context, appWidgetId)
 
         val views = RemoteViews(context.packageName, R.layout.widget_battery)
 
@@ -125,8 +134,13 @@ object WidgetUpdater {
         views.setTextViewText(R.id.device2_value, valueText(second))
         views.setTextColor(R.id.device2_value, valueColor(context, second))
 
+        // 底色内边距跟着尺寸缩放
+        val density = context.resources.displayMetrics.density
+        val padPx = (4f * density * scale).toInt()
+        views.setViewPadding(R.id.widget_root, padPx, padPx, padPx, padPx)
+
         // 字体大小
-        val fontSp = prefs.fontSizeSp.toFloat()
+        val fontSp = prefs.fontSizeSp * scale
         for (id in intArrayOf(
             R.id.device1_name, R.id.device1_sep, R.id.device1_value,
             R.id.device2_name, R.id.device2_sep, R.id.device2_value
@@ -135,12 +149,11 @@ object WidgetUpdater {
         }
 
         // 行间距：用第二行的上内边距实现，RemoteViews 支持 setViewPadding。
-        val density = context.resources.displayMetrics.density
-        val gapPx = (prefs.lineSpacingDp * density).toInt()
+        val gapPx = (prefs.lineSpacingDp * density * scale).toInt()
         views.setViewPadding(R.id.row2, 0, gapPx, 0, 0)
 
         // 顶部标题：字号单独设置，并按字号给顶部留出空间，避免大字压到电量行。
-        val titleSp = prefs.titleFontSizeSp.toFloat()
+        val titleSp = prefs.titleFontSizeSp * scale
         views.setTextViewTextSize(R.id.widget_title, TypedValue.COMPLEX_UNIT_SP, titleSp)
         val titleSpacePx = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP,
@@ -149,7 +162,7 @@ object WidgetUpdater {
         ).toInt()
 
         // 底部计时：字号单独设置，并按字号给底部留出空间，避免大字压到电量行。
-        val timerSp = prefs.timerFontSizeSp.toFloat()
+        val timerSp = prefs.timerFontSizeSp * scale
         views.setTextViewTextSize(R.id.refresh_timer, TypedValue.COMPLEX_UNIT_SP, timerSp)
         val timerSpacePx = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP,
@@ -178,6 +191,27 @@ object WidgetUpdater {
 
         attachClicks(context, views)
         return views
+    }
+
+    /**
+     * 根据小部件当前占用的尺寸算出缩放比例。
+     * 选项里的宽高单位是 dp；竖屏用 minWidth × maxHeight，横屏用 maxWidth × minHeight。
+     */
+    private fun widgetScale(context: Context, appWidgetId: Int): Float {
+        val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+        val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+        val maxW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
+        val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+        val maxH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+
+        val portrait = context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        val widthDp = if (portrait) minW else maxW
+        val heightDp = if (portrait) maxH else minH
+        if (widthDp <= 0 || heightDp <= 0) return 1f
+
+        val widthScale = widthDp / REFERENCE_WIDTH_DP
+        val heightScale = heightDp / REFERENCE_HEIGHT_DP
+        return minOf(widthScale, heightScale).coerceIn(MIN_SCALE, MAX_SCALE)
     }
 
     private fun attachClicks(context: Context, views: RemoteViews) {
